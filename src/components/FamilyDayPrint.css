@@ -1,0 +1,16 @@
+.family-day-paper { display: none; }
+@page family-day { size: A4 portrait; margin: 18mm; }
+@media print {
+  body:has(> .family-day-paper) { display: block; background: white; }
+  body:has(> .family-day-paper) > :not(.family-day-paper) { display: none !important; }
+  .family-day-paper { page: family-day; display: block; color: #253e38; font: 12pt/1.65 sans-serif; break-inside: avoid; }
+  .family-day-paper header { border-bottom: 2pt solid #315e4c; padding-bottom: 6mm; }
+  .family-day-paper h1 { font-size: 26pt; font-weight: 700; }
+  .family-day-paper h2 { margin-bottom: 2mm; font-size: 15pt; font-weight: 600; }
+  .family-day-paper section { padding-top: 9mm; }
+  .family-day-paper-date { font-size: 18pt; }
+  .family-day-paper ul { list-style: disc; padding-left: 6mm; }
+  .family-day-choices { display: flex; flex-wrap: wrap; gap: 5mm; margin-top: 3mm; }
+  .family-day-choices i { display: inline-block; width: 4mm; height: 4mm; border: 1pt solid; margin-right: 2mm; }
+  .family-day-write-line { height: 15mm; border-bottom: 1pt solid #87998f; }
+}

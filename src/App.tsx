@@ -1,7 +1,13 @@
 import AssistantWidget from "./components/AssistantWidget";
+import { createPortal } from "react-dom";
+import DemoLoginDialog from "./components/DemoLoginDialog";
+import { useFamilyProfile } from "./FamilyProfile";
+import HeaderAvatar, { demoAdmin, demoSessions, AccountLifecycleContext, familiesForMember, HeaderFamilyName, RemovedAccountMembersContext, SessionMemberContext, switchableMembers, type SessionMember } from "./components/HeaderAvatar";
+import AccountCredentialDialog from "./components/AccountCredentialDialog";
+import { ViewPermissionsContext, readViewSettings, type ViewGroup } from "./components/ViewPermissions";
 import { accountSections, familySections } from "./components/AccountFamilyNavigation";
 import { useSectionNavigation } from "./useSectionNavigation";
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Academy from "./design-pages/Academy";
 import Account from "./design-pages/Account";
 import Family from "./design-pages/Family";
@@ -44,6 +50,7 @@ const mainPages: PageDefinition[] = [
       { id: "emotion-coaching", label: "親子情緒教練" },
       { id: "conflict-repair", label: "衝突修復與家庭溝通" },
       { id: "digital-life", label: "健康數位生活與手機不育兒" },
+      { id: "family-meeting", label: "家庭會議模板" },
     ],
   },
   {
@@ -124,6 +131,14 @@ const utilityPages: PageDefinition[] = [
 ];
 
 const allPages = [...mainPages, ...utilityPages];
+const viewGroups: ViewGroup[] = [...utilityPages.filter(page => page.id !== "password"), ...mainPages].map(page => ({ id: page.id, label: page.id === "home" ? "家庭首頁" : page.label, sections: page.id === "home" ? [
+  { id: "micro", label: "每日計畫：每日微任務", target: "今日微任務" },
+  { id: "mood", label: "每日計畫：情緒檢核", target: "情緒天氣" },
+  { id: "recommendations", label: "本週目標：推薦的教材與影音", target: "推薦的教材與影音" },
+  { id: "learning", label: "本週目標：學習計畫", target: "本週學習計畫" },
+  { id: "offline", label: "行程排定：無3C家庭日", target: "無3C家庭日" },
+  { id: "meeting", label: "行程排定：家庭會議", target: "家庭會議" },
+] : page.sections }));
 const sideRoutes: Record<string, string> = {
   "導覽 / 家庭首頁": "home",
   "導覽 / 家長陪伴學院": "academy",
@@ -158,22 +173,14 @@ function DesignHeader() {
         data-name="品牌"
       >
         <p className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]">
-          (Logo)品格、和諧、幸福心園地
+          品格、和諧、幸福心園地
         </p>
         <p className="font-['Noto_Sans_TC:Regular'] text-[14px] whitespace-nowrap">
           <span className="font-['Noto_Sans_TC:Light'] text-black">目前登入家庭：</span>
-          <span className="font-['Noto_Sans_TC:Bold'] font-bold">我的家庭1</span>
+          <HeaderFamilyName />
         </p>
       </div>
-      <div className="relative shrink-0 size-[45px]" data-name="媽媽">
-        <img
-          alt=""
-          className="absolute block inset-0 max-w-none size-full"
-          height="45"
-          src={`${import.meta.env.BASE_URL}assets/9cf24.png`}
-          width="45"
-        />
-      </div>
+      <HeaderAvatar />
     </div>
   );
 }
@@ -285,11 +292,15 @@ function PasswordPage() {
 }
 
 function AvatarMenu({
+  selectedMember,
+  onSelectMember,
   onClose,
   onFamily,
   onAccount,
   onLogout,
 }: {
+  selectedMember: SessionMember;
+  onSelectMember: (member: SessionMember) => void;
   onClose: () => void;
   onFamily: () => void;
   onAccount: () => void;
@@ -309,13 +320,9 @@ function AvatarMenu({
     return () => observer.disconnect();
   }, []);
   const [membersExpanded, setMembersExpanded] = useState(false);
-  const [selectedMember, setSelectedMember] = useState("王媽");
   const closeButtonRef = useRef<HTMLButtonElement>(null);
-  const members = [
-    { name: "黃哥", image: `${import.meta.env.BASE_URL}assets/45647.png` },
-    { name: "黃妹", image: `${import.meta.env.BASE_URL}assets/644ba.png` },
-    { name: "鼠鼠", image: `${import.meta.env.BASE_URL}assets/23595.png` },
-  ];
+  const removedMembers = useContext(RemovedAccountMembersContext);
+  const members = demoSessions.filter(member => !removedMembers.ids.includes(member.id));
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -354,13 +361,13 @@ function AvatarMenu({
           </button>
         </div>
         <img
-          alt={`${selectedMember}的頭像`}
+          alt={`${selectedMember.name}的頭像`}
           className="avatar-menu-profile"
           height="100"
-          src={`${import.meta.env.BASE_URL}assets/6c914.png`}
+          src={selectedMember.image}
           width="100"
         />
-        <p className="avatar-menu-name">{selectedMember}</p>
+        <p className="avatar-menu-name">{selectedMember.name}</p>
         <div className="avatar-menu-actions">
           <div className="avatar-menu-primary-actions">
             <button onClick={onFamily} type="button">
@@ -390,9 +397,10 @@ function AvatarMenu({
             <div className="avatar-menu-members">
               {members.map((member) => (
                 <button
-                  className={selectedMember === member.name ? "is-selected" : ""}
+                  className={selectedMember.name === member.name ? "is-selected" : ""}
+                  aria-pressed={selectedMember.name === member.name}
                   key={member.name}
-                  onClick={() => setSelectedMember(member.name)}
+                  onClick={() => onSelectMember(member)}
                   type="button"
                 >
                   <img alt="" height="45" src={member.image} width="45" />
@@ -412,9 +420,56 @@ function AvatarMenu({
 }
 
 export default function App() {
+  const [loginOpen, setLoginOpen] = useState(false);
+  const { selectedFamily, setSelectedFamily } = useFamilyProfile();
+  function switchMember(member: SessionMember) {
+    const families = familiesForMember(member);
+    if (!families.some(family => family.name === selectedFamily)) setSelectedFamily(families[0]?.name ?? "");
+    setActiveMember(member);
+  }
   const [route, setRoute] = useState(readRoute);
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
-  const [logoutMessage, setLogoutMessage] = useState(false);
+  const [activeMember, setActiveMember] = useState(switchableMembers[0]);
+  const [pendingMember, setPendingMember] = useState<SessionMember | null>(null);
+  const [removedMemberIds, setRemovedMemberIds] = useState<string[]>([]);
+  const [viewSettings, setViewSettings] = useState(readViewSettings);
+  const [logoutReason, setLogoutReason] = useState<string | null>(null);
+  const isOwner = activeMember.id === switchableMembers[0].id;
+  const permissions = isOwner ? {} : viewSettings[activeMember.id] ?? {};
+  const pageVisible = permissions[route.page.id] !== false && (!route.section || permissions[`${route.page.id}/${route.section.id}`] !== false);
+  useEffect(() => { if (logoutReason === "deleted") return; try { localStorage.setItem("sel-view-permissions", JSON.stringify(viewSettings)); } catch { /* Keep in-memory settings. */ } }, [viewSettings, logoutReason]);
+  useLayoutEffect(() => {
+    const root = document.querySelector(".design-page");
+    if (!root) return;
+    root.querySelectorAll("[data-view-hidden]").forEach(node => node.removeAttribute("data-view-hidden"));
+    function hide(selector: string) { root!.querySelectorAll(selector).forEach(node => node.setAttribute("data-view-hidden", "true")); }
+    for (const group of viewGroups) {
+      const page = allPages.find(page => page.id === group.id)!;
+      if (permissions[group.id] === false) {
+        const routeName = Object.entries(sideRoutes).find(([, id]) => id === group.id)?.[0];
+        if (routeName) hide(`[data-name="${routeName}"]`);
+        root.querySelectorAll(".avatar-menu-primary-actions button").forEach(node => { if (node.textContent?.trim() === group.label) node.setAttribute("data-view-hidden", "true"); });
+      }
+      if (route.page.id !== group.id) continue;
+      for (const section of group.sections) {
+        if (permissions[`${group.id}/${section.id}`] !== false) continue;
+        const target = section.target ?? section.label;
+        hide(`[data-name="分頁主題"] [data-name="${section.label}"]`);
+        hide(`[data-name="頁面主體"] [data-name="${target}"]:not([data-name="八大主導覽"] *)`);
+        if (group.id === "account") hide(section.id === "preferences" ? '[data-node-id="7:664"],.account-preferences' : '.account-member-picker,[data-node-id="7:596"] > :not([data-node-id="7:664"]):not(.account-preferences)');
+        if (group.id === "family" && section.id === "households") hide('[data-name="家庭資訊內容"] > :not([data-name="家庭成員"]):not([data-node-id="7:861"])');
+        // Section containers carry their full content, not just their title.
+        root.querySelectorAll<HTMLElement>("[data-collapsible-section]").forEach(node => { if (node.dataset.name === target) node.setAttribute("data-view-hidden", "true"); });
+      }
+      for (const section of page.sections) {
+        if (group.id === "home" && group.sections.filter(child => {
+          const parent = child.id === "micro" || child.id === "mood" ? "daily" : child.id === "learning" || child.id === "recommendations" ? "weekly-goal" : "schedule";
+          return parent === section.id;
+        }).every(child => permissions[`home/${child.id}`] === false)) hide(`[data-name="分頁主題"] [data-name="${section.label}"]`);
+      }
+    }
+  }, [route, activeMember, viewSettings, avatarMenuOpen]);
+  const [logoutMessage, setLogoutMessage] = useState("");
   const PageComponent = useMemo(() => route.page.component, [route.page]);
 
   useEffect(() => {
@@ -433,6 +488,12 @@ export default function App() {
   }
 
   function handleClick(event: React.MouseEvent<HTMLDivElement>) {
+    if (logoutReason) {
+      event.preventDefault();
+      setLogoutMessage("請先登入帳號");
+      window.setTimeout(() => setLogoutMessage(""), 3000);
+      return;
+    }
     const target = event.target as HTMLElement;
     const text = target.textContent?.trim();
     const named = target.closest<HTMLElement>("[data-name]");
@@ -449,14 +510,15 @@ export default function App() {
       return;
     }
 
-    if (text?.startsWith("目前登入家庭") || text === "我的家庭1")
+    if (text?.startsWith("目前登入家庭") || text === "我的家庭1" || target.closest('[data-name="品牌"] p')?.textContent?.trim().startsWith("目前登入家庭"))
       page = allPages.find((candidate) => candidate.id === "family");
-    else if (text === "更改密碼") page = allPages.find((candidate) => candidate.id === "password");
     else if (name === "品牌") page = mainPages[0];
     else if (name && sideRoutes[name])
       page = mainPages.find((candidate) => candidate.id === sideRoutes[name]);
-    else if (name) {
-      const section = route.page.sections.find((candidate) => candidate.label === name);
+    else {
+      const tab = target.closest<HTMLElement>('[data-name="分頁主題"] > [data-name]');
+      if (!tab) return;
+      const section = route.page.sections.find((candidate) => candidate.label === tab.dataset.name);
       if (section) {
         page = route.page;
         sectionId = section.id;
@@ -468,15 +530,43 @@ export default function App() {
     navigate(page, sectionId);
   }
 
+  function deleteAccount() {
+    if (!isOwner) return;
+    try {
+      localStorage.removeItem("sel-account-email-bindings");
+      localStorage.removeItem("sel-view-permissions");
+      sessionStorage.setItem("sel-account-session", "deleted");
+    } catch { /* The display still signs out if storage is unavailable. */ }
+    setAvatarMenuOpen(false);
+    setPendingMember(null);
+    setViewSettings({});
+    setRemovedMemberIds(switchableMembers.map(member => member.id));
+    setLogoutReason("deleted");
+    window.location.hash = "#/home";
+  }
+
   return (
-    <div className="design-page" onClick={handleClick}>
-      <PageComponent />
+    <AccountLifecycleContext.Provider value={{ deleteAccount, signedOut: Boolean(logoutReason), openLogin: () => { setLogoutMessage(""); setLoginOpen(true); } }}>
+    <ViewPermissionsContext.Provider value={{ groups: viewGroups, settings: viewSettings, update: (memberId, key, visible) => { if (isOwner) setViewSettings(current => ({ ...current, [memberId]: { ...current[memberId], [key]: visible } })); } }}>
+    <SessionMemberContext.Provider value={activeMember}>
+    <RemovedAccountMembersContext.Provider value={{ ids: removedMemberIds, remove: id => { setRemovedMemberIds(current => [...current, id]); if (activeMember.id === id) switchMember(switchableMembers[0]); setViewSettings(current => { const next = { ...current }; delete next[id]; return next; }); } }}>
+    <div className="design-page" data-no-family={!selectedFamily || undefined} onClick={handleClick}>
+      {logoutReason ? <Home /> : !selectedFamily && (route.page.id === "home" || (activeMember.id === demoAdmin.id && route.page.id === "family")) ?
+        <><DesignHeader /><div className="flex"><DesignSidebar activePage={route.page.id} /><p className="p-[40px] text-[#64766f]">尚未加入家庭</p></div></> :
+        pageVisible ? <PageComponent /> : <><DesignHeader /><div className="flex"><DesignSidebar activePage="" /><p className="p-[40px] text-[#64766f]">此成員未開啟這個區塊的觀看權限，請選擇其他區塊。</p></div></>}
       <footer className="site-footer">
         Copyright © 2026 國立中央大學 學習與教學研究所
       </footer>
       <AssistantWidget />
       {avatarMenuOpen && (
         <AvatarMenu
+          selectedMember={activeMember}
+          onSelectMember={member => {
+            if (member.name === "王媽") {
+              setAvatarMenuOpen(false);
+              setPendingMember(member);
+            } else switchMember(member);
+          }}
           onAccount={() => {
             setAvatarMenuOpen(false);
             navigate(allPages.find((page) => page.id === "account")!);
@@ -488,17 +578,31 @@ export default function App() {
           }}
           onLogout={() => {
             setAvatarMenuOpen(false);
-            setLogoutMessage(true);
+            setLogoutReason("logout");
+            setLogoutMessage("已登出");
             navigate(mainPages[0]);
-            window.setTimeout(() => setLogoutMessage(false), 3000);
+            window.setTimeout(() => setLogoutMessage(""), 3000);
           }}
         />
       )}
-      {logoutMessage && (
+      {pendingMember && <AccountCredentialDialog kind="switchPin" onClose={() => setPendingMember(null)} onPinSet={() => switchMember(pendingMember)} onForgotPin={() => { setPendingMember(null); setAvatarMenuOpen(false); navigate(allPages.find(page => page.id === "account")!); }} />}
+      {loginOpen && createPortal(<DemoLoginDialog members={demoSessions.filter(member => !removedMemberIds.includes(member.id))}
+        onClose={() => setLoginOpen(false)} onLogin={(member, family) => {
+          setActiveMember(member);
+          setSelectedFamily(family);
+          setLoginOpen(false);
+          setLogoutReason(null);
+          navigate(mainPages[0]);
+        }} />, document.body)}
+      {logoutMessage && createPortal(
         <div aria-live="polite" className="logout-toast" role="status">
-          已登出
-        </div>
+          {logoutMessage}
+        </div>, document.body
       )}
     </div>
+    </RemovedAccountMembersContext.Provider>
+    </SessionMemberContext.Provider>
+    </ViewPermissionsContext.Provider>
+    </AccountLifecycleContext.Provider>
   );
 }

@@ -1,3 +1,10 @@
+import { MeetingScheduleCard } from "../components/FamilyMeeting";
+import FamilyDayBackdrop from "../components/FamilyDayBackdrop";
+import ScheduleCard from "../components/ScheduleCard";
+import { modes, useFamilyProfile } from "../FamilyProfile";
+import FamilyDayBell from "../components/FamilyDayBell";
+import { useContext } from "react";
+import HeaderAvatar, { AccountLifecycleContext, HeaderFamilyName } from "../components/HeaderAvatar";
 import { CollapsibleSection, SectionToggle } from "../components/CollapsibleSection";
 import BannerCarousel from "../components/BannerCarousel";
 
@@ -9,13 +16,12 @@ const img4 = `${assetPathPrefix}/e970d.png`;
 const img5 = `${assetPathPrefix}/c26d2.png`;
 const img6 = `${assetPathPrefix}/0038d.png`;
 const img3C = `${assetPathPrefix}/0c66b.png`;
-const img7 = `${assetPathPrefix}/24391.png`;
 const imgVector11 = `${assetPathPrefix}/23674.svg`;
 const imgVector1 = `${assetPathPrefix}/01bd7.svg`;
-const imgGroup = `${assetPathPrefix}/1f374.svg`;
-const imgGroup1 = `${assetPathPrefix}/5e678.svg`;
-
 export default function Component() {
+  const { plan, updatePlan } = useFamilyProfile();
+  const { day, start, end } = plan.schedules[plan.mode];
+  const { signedOut } = useContext(AccountLifecycleContext);
   return (
     <div
       className="bg-[#f8f8f2] content-stretch flex flex-col items-start relative size-full"
@@ -36,9 +42,9 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:208"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
-          <div
+          {!signedOut && <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
             data-node-id="7:209"
           >
@@ -46,19 +52,11 @@ export default function Component() {
               <span className="font-['Noto_Sans_TC:Light'] font-light leading-[1.55] text-black">
                 目前登入家庭：
               </span>
-              <span className="font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55]">我的家庭1</span>
+              <HeaderFamilyName />
             </p>
-          </div>
+          </div>}
         </div>
-        <div className="relative shrink-0 size-[45px]" data-node-id="7:210" data-name="媽媽">
-          <img
-            alt=""
-            className="absolute block inset-0 max-w-none size-full"
-            height="45"
-            src={img}
-            width="45"
-          />
-        </div>
+        <HeaderAvatar />
       </div>
       <BannerCarousel />
       <div
@@ -258,7 +256,7 @@ export default function Component() {
               data-name="每日記錄"
             >
               <p
-                className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.5] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
+                className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.5] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
                 data-node-id="7:302"
               >
                 每日記錄
@@ -292,7 +290,7 @@ export default function Component() {
                   data-name="左框架"
                 >
                   <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] w-[482px]"
+                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] w-[482px]"
                     data-node-id="7:309"
                   >
                     今日 5–15 分鐘親子微任務
@@ -302,7 +300,7 @@ export default function Component() {
                     data-node-id="7:310"
                   >
                     <p
-                      className="font-['Noto_Sans_TC:Bold'] font-bold relative shrink-0 text-[#253e38] text-[48px] whitespace-nowrap"
+                      className="font-['Noto_Sans_TC:Medium'] font-medium relative shrink-0 text-[#253e38] text-[clamp(24px,2.5vw,36px)] whitespace-nowrap"
                       data-node-id="7:311"
                     >
                       餐桌上的一杯咖啡與牛奶
@@ -355,7 +353,7 @@ export default function Component() {
                 src={img4}
               />
               <p
-                className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] w-[482px]"
+                className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] w-[482px]"
                 data-node-id="7:391"
               >
                 今日情緒與壓力檢核
@@ -370,7 +368,7 @@ export default function Component() {
                   data-name="情緒天氣"
                 >
                   <p
-                    className="font-['Noto_Sans_TC:Bold'] font-bold min-w-full relative shrink-0 text-[#253e38] text-[48px] w-[min-content]"
+                    className="font-['Noto_Sans_TC:Medium'] font-medium min-w-full relative shrink-0 text-[#253e38] text-[clamp(24px,2.5vw,36px)] w-[min-content]"
                     data-node-id="7:394"
                   >
                     情緒天氣
@@ -412,7 +410,7 @@ export default function Component() {
               data-node-id="7:400"
             >
               <p
-                className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.5] min-w-px relative text-[#253e38] text-[23px]"
+                className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.5] min-w-px relative text-[#253e38] text-[23px]"
                 data-node-id="7:401"
               >
                 本週目標
@@ -434,7 +432,7 @@ export default function Component() {
                 data-node-id="7:457"
               >
                 <p
-                  className="font-['Noto_Sans_TC:Bold'] font-bold relative shrink-0 text-[#253e38] text-[48px] w-full"
+                  className="font-['Noto_Sans_TC:Medium'] font-medium relative shrink-0 text-[#253e38] text-[clamp(24px,2.5vw,36px)] w-full"
                   data-node-id="7:458"
                 >
                   親子故事與閱讀館：故事分享
@@ -487,7 +485,7 @@ export default function Component() {
                   data-node-id="7:466"
                 >
                   <p
-                    className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] min-w-px relative text-[#253e38] text-[26px]"
+                    className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] min-w-px relative text-[#253e38] text-[22px]"
                     data-node-id="7:467"
                   >
                     推薦的教材與影音
@@ -528,13 +526,13 @@ export default function Component() {
                     src={img6}
                   />
                   <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] whitespace-nowrap"
+                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] whitespace-nowrap"
                     data-node-id="7:473"
                   >
                     親子故事與閱讀館
                   </p>
                   <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#253e38] text-[24px] w-[310px]"
+                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#253e38] text-[20px] w-[310px]"
                     data-node-id="7:474"
                   >
                     關懷主題共讀
@@ -561,13 +559,13 @@ export default function Component() {
                     src={img1}
                   />
                   <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] whitespace-nowrap"
+                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#315e4c] text-[13px] whitespace-nowrap"
                     data-node-id="7:478"
                   >
                     品格影音館
                   </p>
                   <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] relative shrink-0 text-[#253e38] text-[24px] w-[310px]"
+                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.55] relative shrink-0 text-[#253e38] text-[20px] w-[310px]"
                     data-node-id="7:479"
                   >
                     同理心：聽懂彼此的感受
@@ -601,7 +599,7 @@ export default function Component() {
               data-node-id="7:508"
             >
               <p
-                className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.5] min-w-px relative text-[#253e38] text-[23px]"
+                className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Medium'] font-medium leading-[1.5] min-w-px relative text-[#253e38] text-[23px]"
                 data-node-id="7:509"
               >
                 行程排定
@@ -609,132 +607,19 @@ export default function Component() {
               <SectionToggle />
             </div>
             <div
-              className="content-stretch cursor-pointer flex gap-[20px] items-start overflow-clip relative rounded-[20px] shrink-0 w-full"
+              className="grid grid-cols-2 gap-[20px] items-stretch overflow-clip relative rounded-[20px] shrink-0 w-full"
               data-node-id="7:512"
               data-name="行程排定"
             >
-              <a
-                className="content-stretch flex flex-[1_0_0] flex-col gap-[14px] items-start min-w-px overflow-clip p-[28px] relative rounded-[20px]"
-                data-node-id="7:513"
-                data-name="無3C家庭日"
-              >
-                <img
-                  alt=""
-                  className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[20px] size-full"
-                  src={img3C}
-                />
-                <div
-                  className="content-stretch flex gap-[14px] items-center relative shrink-0 w-full"
-                  data-node-id="7:514"
-                >
-                  <p
-                    className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] min-w-px relative text-[#253e38] text-[24px] text-left"
-                    data-node-id="7:515"
-                  >
-                    無3C家庭日
-                  </p>
-                  <div
-                    className="overflow-clip relative shrink-0 size-[24px]"
-                    data-node-id="7:517"
-                    data-name="提醒"
-                  >
-                    <div
-                      className="absolute inset-[8.33%_16.67%_9.67%_16.67%]"
-                      data-node-id="7:518"
-                      data-name="Group"
-                    >
-                      <div className="absolute inset-[-4.57%_-5.63%]">
-                        <img alt="" className="block max-w-none size-full" src={imgGroup} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <p
-                  className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[#64766f] text-[15px] text-left whitespace-nowrap"
-                  data-node-id="7:521"
-                >
-                  日期：10/15（四）18:00–19:00．每月一次
-                </p>
-                <p
-                  className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[#64766f] text-[12px] text-left whitespace-nowrap"
-                  data-node-id="7:522"
-                >
-                  日期由家庭自行設定，依約定時間提醒。
-                </p>
-                <div
-                  className="bg-white border border-[#d6ded3] border-solid content-stretch flex gap-[8px] items-center justify-center overflow-clip px-[12px] py-[14px] relative rounded-[12px] shrink-0"
-                  data-node-id="7:523"
-                  data-name="調整日期"
-                >
-                  <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-none relative shrink-0 text-[#315e4c] text-[16px] text-left whitespace-nowrap"
-                    data-node-id="I7:523;4185:3781"
-                  >
-                    調整日期
-                  </p>
-                </div>
-              </a>
-              <a
-                className="content-stretch flex flex-[1_0_0] flex-col gap-[14px] items-start min-w-px overflow-clip p-[28px] relative rounded-[20px]"
-                data-node-id="7:524"
-                data-name="家庭會議"
-              >
-                <img
-                  alt=""
-                  className="absolute inset-0 max-w-none object-cover pointer-events-none rounded-[20px] size-full"
-                  src={img7}
-                />
-                <div
-                  className="content-stretch flex gap-[14px] items-center relative shrink-0 w-full"
-                  data-node-id="7:525"
-                >
-                  <p
-                    className="[word-break:break-word] flex-[1_0_0] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55] min-w-px relative text-[#253e38] text-[24px] text-left"
-                    data-node-id="7:527"
-                  >
-                    家庭會議
-                  </p>
-                  <div
-                    className="overflow-clip relative shrink-0 size-[24px]"
-                    data-node-id="7:528"
-                    data-name="提醒"
-                  >
-                    <div
-                      className="absolute inset-[8.33%_16.67%_9.67%_16.67%]"
-                      data-node-id="7:529"
-                      data-name="Group"
-                    >
-                      <div className="absolute inset-[-4.57%_-5.63%]">
-                        <img alt="" className="block max-w-none size-full" src={imgGroup1} />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-                <p
-                  className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[#64766f] text-[15px] text-left whitespace-nowrap"
-                  data-node-id="7:532"
-                >
-                  日期：2026/10/11（日）．每週一次
-                </p>
-                <p
-                  className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[#64766f] text-[12px] text-left whitespace-nowrap"
-                  data-node-id="7:533"
-                >
-                  日期由家庭自行設定，依約定時間提醒。
-                </p>
-                <div
-                  className="bg-white border border-[#d6ded3] border-solid content-stretch flex gap-[8px] items-center justify-center overflow-clip px-[12px] py-[14px] relative rounded-[12px] shrink-0"
-                  data-node-id="7:534"
-                  data-name="調整日期"
-                >
-                  <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Medium'] font-medium leading-none relative shrink-0 text-[#315e4c] text-[16px] text-left whitespace-nowrap"
-                    data-node-id="I7:534;4185:3781"
-                  >
-                    調整日期
-                  </p>
-                </div>
-              </a>
+              <ScheduleCard title="無3C家庭日" href="#/screen-free/agreement" image={img3C} bell={<FamilyDayBell />}
+                backdrop={<FamilyDayBackdrop />}
+                titleControls={<div role="group" aria-label="無3C家庭日模式" className="relative z-10 flex gap-1">
+                  {modes.map(mode => <button key={mode} type="button" aria-pressed={mode === plan.mode}
+                    className="whitespace-nowrap rounded-lg border border-[#d6ded3] bg-white px-2 py-1 text-sm text-[#315e4c] aria-pressed:bg-[#315e4c] aria-pressed:text-white"
+                    onClick={event => { event.stopPropagation(); updatePlan({ ...plan, mode }); }}>{mode}</button>)}
+                </div>}
+                day={day} time={`${start}–${end}`} frequency={plan.schedules[plan.mode].frequency} />
+              <MeetingScheduleCard />
             </div>
           </CollapsibleSection>
         </div>

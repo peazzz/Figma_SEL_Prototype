@@ -1,12 +1,96 @@
+.family-meeting-entry .meeting-card-bell { display: grid; place-items: center; width: 24px; height: 24px; padding: 0; border: 0; background: transparent; }
+.family-meeting-entry [aria-label="頻率"] button { border-radius: 8px; padding: 4px 12px; border-color: #d6ded3; }
+.family-meeting-entry [aria-label="頻率"] button[aria-pressed="true"] { background: #315e4c; color: white; }
 .family-meeting-entry { background: #fff0ec; height: 100%; }
 .family-meeting-entry ul { padding-left: 20px; list-style: disc; color: #64766f; line-height: 1.8; font-size: 15px; }
 .family-meeting-entry > button { margin-top: auto; }
+@media screen {
+  .family-meeting-dialog { scrollbar-gutter: stable; }
+  .family-meeting-dialog[open]:has(> .meeting-step-area) {
+    display: flex; flex-direction: column; width: min(880px, calc(100vw - 24px));
+    height: min(510px, calc(100dvh - 24px)); max-height: none; padding: clamp(12px, 2vw, 20px);
+    scrollbar-gutter: auto; overflow: clip;
+  }
+  .meeting-step-area { position: relative; flex: 1; min-height: 0; }
+  .meeting-step-area > form { position: absolute; inset: 0 0 auto; min-height: 100%; gap: 10px; transform-origin: top center; transform: scale(var(--meeting-scale, 1)); }
+  .family-meeting-dialog:has(.meeting-step-area) .contract-dialog-header { margin-bottom: 8px; }
+  .meeting-step-area .contract-actions { margin-top: auto; }
+  .meeting-step-area fieldset:has(textarea), .meeting-step-area .meeting-member-prompt,
+  .meeting-step-area .contract-field:has(textarea) { display: flex; flex-direction: column; flex: 1; }
+  .meeting-step-area .meeting-member-grid { flex: 1; grid-auto-rows: 1fr; }
+  .meeting-step-area .contract-field textarea { flex: 1 0 auto; padding: 6px 10px; }
+  .meeting-assignment { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) auto; align-items: start; gap: 10px; border-top: 1px solid #d6ded3; padding-top: 8px; margin-top: 8px; }
+  .meeting-step-area > form:has(.meeting-assignment-list) { height: 100%; }
+  .meeting-step-area fieldset:has(.meeting-assignment-list) { min-height: 0; }
+  .meeting-step-area .meeting-member-prompt:has(+ .meeting-assignment-list) textarea { flex: 1 1 0; min-height: 3.5em; }
+  .meeting-assignment-list { position: relative; flex: 0 1 auto; max-height: 9rem; min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-gutter: stable; }
+  .meeting-assignment-list + .meeting-pager { min-height: 34px; flex-shrink: 0; }
+  .meeting-assignment-list .meeting-assignment { margin-top: 0; padding: 6px; }
+  .meeting-assignment-label { font-size: 12px; line-height: 1.4; }
+  .meeting-assignment > :first-child { align-self: stretch; display: flex; flex-direction: column; }
+  .meeting-assignment .contract-field input { margin-block: auto; font-size: 18px; line-height: 1.4; }
+  .meeting-assignees { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
+  .meeting-task-name { margin-block: auto; font-size: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+  .meeting-avatar-name, .meeting-assignees button { display: grid; justify-items: center; gap: 2px; font-size: 13px; }
+  .family-meeting-dialog .meeting-assignees button { padding: 2px; border: 2px solid transparent; border-radius: 50%; }
+  .meeting-assignees img { width: 36px; height: 36px; border-radius: 50%; }
+  .meeting-assignees button[aria-pressed="true"] img { outline: 2px solid #315e4c; }
+  .meeting-row-controls { align-self: center; display: flex; align-items: center; gap: 4px; }
+  .family-meeting-dialog .meeting-row-controls button { display: grid; place-items: center; width: 34px; height: 34px; padding: 0; background: transparent; border: 0; font-size: 23px; }
+  .meeting-row-controls svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 3.5; stroke-linecap: round; stroke-linejoin: round; }
+  .family-meeting-dialog .meeting-confirm { color: #287047; }
+  .family-meeting-dialog .meeting-remove { color: #b23939; }
+  .meeting-row-controls button:disabled { opacity: .5; cursor: default; }
+  @media (max-width: 600px) {
+    .meeting-assignment { grid-template-columns: minmax(0, 1fr) auto; }
+    .meeting-assignment > label { grid-column: 1 / 2; }
+    .meeting-row-controls { grid-area: 1 / 2 / span 2; }
+  }
+  .meeting-step-area fieldset { padding: 10px 16px 14px; }
+  .meeting-step-area .contract-actions, .meeting-step-area .contract-note { margin-bottom: 0; }
+  .meeting-step-area .contract-family-identity { margin: 0 0 8px; }
+  .meeting-step-area .contract-family-identity img { width: 40px; height: 40px; }
+  .meeting-step-area .contract-member-group { margin-top: 12px; }
+  .meeting-step-area .meeting-member-row, .meeting-step-area .meeting-member-editor { padding: 8px; }
+  .meeting-step-area .meeting-action-editor { gap: 6px; padding: 8px; margin-bottom: 6px; }
+  .meeting-step-area textarea { resize: none; }
+  .meeting-pager { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 6px; }
+  .family-meeting-dialog .meeting-pager button { padding: 4px 10px; }
+  .meeting-pager button:disabled { opacity: .45; }
+}
 .family-meeting-dialog .contract-field select { width: 100%; min-width: 0; padding: 9px 10px; border: 1px solid #9caea5; border-radius: 6px; background: white; font: inherit; }
 .family-meeting-dialog select:focus-visible { outline: 3px solid #679d86; outline-offset: 3px; }
-.family-meeting-dialog .contract-member-group { margin-top: 20px; }
+.family-meeting-dialog .contract-member-group { margin: 20px 0 0; }
 .meeting-action-editor { display: flex; flex-direction: column; gap: 12px; padding: 16px; border: 1px solid #d6ded3; border-radius: 10px; margin-bottom: 16px; }
 .meeting-action-editor > button { align-self: flex-start; }
+.meeting-member-prompt { display: flex; flex-direction: column; gap: 12px; }
+.meeting-member-prompt h3 { font: inherit; font-weight: 600; }
+.meeting-member-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.meeting-member-editor { min-width: 0; padding: 12px; border: 1px solid #d6ded3; border-radius: 10px; }
+.meeting-member-summary { break-inside: avoid; margin-bottom: 12px; }
+.meeting-review-legend ~ .meeting-member-prompt .contract-field > .contract-note { margin-bottom: 0; }
+.meeting-review-legend { width: 100%; }
+.meeting-member-prompt + .meeting-member-prompt { margin-top: 16px; }
+.meeting-history-heading { position: relative; padding-inline-end: 44px; }
+.digital-contract-dialog .meeting-history-heading button { position: absolute; right: 0; top: 50%; transform: translateY(-50%); display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; }
+.meeting-history-list {
+  font: normal 1rem/1.5 sans-serif; color: #253e38;
+  position: absolute; top: calc(100% + 4px); right: 0; z-index: 2;
+  width: min(100%, 360px); max-height: min(240px, 35dvh); overflow-y: auto; scrollbar-gutter: stable;
+  padding: 4px 16px; background: white; border: 1px solid #d6ded3;
+  border-radius: 10px; box-shadow: 0 6px 18px rgb(37 62 56 / 14%);
+}
+.meeting-history-list article { padding: 10px 0; }
+.meeting-history-list time { color: #64766f; font-size: 14px; }
 .meeting-action-summary > div { padding: 10px 0; border-bottom: 1px solid #d6ded3; break-inside: avoid; }
 @media (max-width: 600px) {
+  .meeting-member-grid { grid-template-columns: 1fr; }
   [data-node-id="7:1343"] { flex-direction: column; align-items: stretch; }
 }
+.meeting-member-row { flex-wrap: wrap; cursor: default; }
+.meeting-attendee { display: flex; align-items: center; flex: 1; gap: 10px; cursor: pointer; }
+.meeting-member-row .meeting-host { margin-inline-start: auto; }
+.family-meeting-dialog .meeting-host { padding: 5px 10px; font-size: 14px; color: #58695f; background: transparent; border-color: transparent; }
+.family-meeting-dialog .meeting-host[aria-pressed="false"]:enabled:is(:hover, :focus-visible) { background: rgb(49 94 76 / 8%); }
+.family-meeting-dialog .meeting-host[aria-pressed="true"] { background: #315e4c; color: white; }
+.family-meeting-dialog .meeting-host:disabled { opacity: .45; cursor: default; }

@@ -1,4 +1,4 @@
-.family-member-dialog { margin:auto; width:min(440px,calc(100% - 32px)); max-height:min(600px,calc(100dvh - 32px)); overflow:auto; padding:26px 35px; border:0; border-radius:30px; background:white; color:#253e38; }
+.family-member-dialog { margin:auto; width:min(440px,calc(100% - 32px)); max-height:min(600px,calc(100dvh - 32px)); overflow:auto; scrollbar-gutter: stable; padding:26px 35px; border:0; border-radius:30px; background:white; color:#253e38; }
 .family-member-dialog::backdrop { background:rgb(24 44 36 / 35%); }
 .family-member-dialog header { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:10px; }
 .family-member-dialog h2 { font-size:28px; font-weight:700; line-height:1.55; color:#315e4c; }

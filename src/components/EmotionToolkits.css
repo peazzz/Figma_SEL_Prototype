@@ -1,4 +1,4 @@
-.toolkit-dialog { position: fixed; inset: 0; margin: auto; width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 26px 35px; border: 0; border-radius: 30px; background: white; overflow-y: auto; }
+.toolkit-dialog { position: fixed; inset: 0; margin: auto; width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 26px 35px; border: 0; border-radius: 30px; background: white; overflow-y: auto; scrollbar-gutter: stable; }
 .toolkit-dialog::backdrop { background: rgb(0 0 0 / 35%); }
 .toolkit-dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 20px; margin-bottom: 10px; min-height: 72px; }
 .toolkit-dialog-header h2 { font-family: "Noto Sans TC:Bold", sans-serif; font-size: 28px; font-weight: 700; line-height: 1.55; color: #315e4c; }
@@ -39,3 +39,4 @@
 .toolkit-companion-card[data-kind="情境卡"] { background: #e3effa; }
 .toolkit-companion-card > span { width: 100%; text-align: center; }
 .toolkit-companion-card small { position: absolute; right: 10px; bottom: 10px; }
+.toolkit-companion-grid .story-book-title { margin-top: 6px; }

@@ -1,9 +1,11 @@
+import HeaderAvatar, { familiesForMember, SessionMemberContext, switchableMembers } from "../components/HeaderAvatar";
 import RelativeDialog, { relativeAge, initialRelativeProfiles, type RelativeProfile } from "../components/RelativeDialog";
 import JoinFamilyDialog from "../components/JoinFamilyDialog";
 import CreateFamilyDialog, { type CreatedFamily } from "../components/CreateFamilyDialog";
 import FamilyDetailsDialog, { initialFamilyDetails } from "../components/FamilyDetailsDialog";
 import { useFamilyProfile } from "../FamilyProfile";
-import { useRef, useState } from "react";
+import { memberMetadata } from "../data/memberMetadata";
+import { useContext, useRef, useState } from "react";
 import FamilyMemberDialog, { initialMembers, type Member } from "../components/FamilyMemberDialog";
 import FamilySelectionDialog from "../components/FamilySelectionDialog";
 import AccountFamilyNavigation, { familySections } from "../components/AccountFamilyNavigation";
@@ -43,20 +45,33 @@ const wangMemberProfiles: RelativeProfile[] = [
 ].map(([name, birthday, gender], index) => ({ id: "wang-" + (index + 1), name: "王" + (index + 1), realName: "王" + (index + 1), birthday, gender, avatar: ["00cad.png", "e8f12.png", "6770f.png", "2ae07.png", "8a73f.png", "62514.png", "9cf24.png", "85550.png", "6ccc2.png", "a7a0f.png"][index], parent: index === 0 || index === 4, relation: "", birthdayPublic: true, genderPublic: true, color: "#dce6d5", owned: false }));
 
 export default function Component() {
-  const { selectedFamily, setSelectedFamily } = useFamilyProfile();
-  const [relativesAdded, setRelativesAdded] = useState<RelativeProfile[]>(initialRelativeProfiles);
+  const { selectedFamily, setSelectedFamily, relations, setRelation } = useFamilyProfile();
+  const member = useContext(SessionMemberContext);
+  const memberships = familiesForMember(member);
+  const isOwner = member.id === switchableMembers[0].id;
+  const [profiles, setRelativesAdded] = useState<RelativeProfile[]>(() => [
+    { ...initialMembers[0], ...memberMetadata.mom, name: "王媽", birthday: "1989-03-24", gender: "女", relation: "媽媽", birthdayPublic: true, genderPublic: true, color: "#dce6d5", owned: false },
+    ...initialRelativeProfiles,
+  ]);
+  const relativesAdded = profiles.map(profile => ({
+    ...profile, owned: isOwner && profile.owned !== false, relation: relations[member.id]?.[profile.id] ?? (isOwner ? profile.relation : ""),
+  }));
+  const visibleRelatives = relativesAdded.filter(relative => relative.memberId !== member.id);
+  const extraRelatives = relativesAdded.filter(relative => relative.id !== "mom");
   const [memberViewer, setMemberViewer] = useState<RelativeProfile | null>(null);
   const [relativeEditor, setRelativeEditor] = useState<RelativeProfile | "new" | null>(null);
   const [joinOpen, setJoinOpen] = useState(false);
   const [homeDeleted, setHomeDeleted] = useState(false);
-  const [createdDetailsOpen, setCreatedDetailsOpen] = useState(false);
+  const [createdDetailsOpen, setCreatedDetailsOpen] = useState<false | "view" | "edit">(false);
   const [createOpen, setCreateOpen] = useState(false);
   const [createdFamily, setCreatedFamily] = useState<CreatedFamily | null>(null);
   const [familyDetails, setFamilyDetails] = useState(initialFamilyDetails);
   const [wangDetailsOpen, setWangDetailsOpen] = useState(false);
-  const [detailsOpen, setDetailsOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState<false | "view" | "edit">(false);
   const [familyMembers, setFamilyMembers] = useState(initialMembers);
-  const canManageFamily = !homeDeleted && familyMembers.some(member => member.id === "mom" && member.parent);
+  const currentFamilyId = ({ "50010902": "mom", "72016885": "brother", "72016886": "sister" } as Record<string, string>)[member.id];
+  const currentFamilyMember = familyMembers.find(person => person.id === currentFamilyId);
+  const canManageFamily = !homeDeleted && currentFamilyMember?.parent === true;
   const [memberDialogOpen, setMemberDialogOpen] = useState(false);
   const [familyDialogOpen, setFamilyDialogOpen] = useState(false);
   const familyTriggerRef = useRef<HTMLButtonElement>(null);
@@ -64,7 +79,7 @@ export default function Component() {
     ...(!homeDeleted ? [{ name: "我的家庭1", label: familyDetails.name, image: assetPathPrefix + "/family-choice-home.png" }] : []),
     { name: "王家", image: assetPathPrefix + "/family-choice-wang.png" },
     ...(createdFamily ? [{ name: "created-family", label: createdFamily.details.name, image: assetPathPrefix + "/5b005.png" }] : []),
-  ];
+  ].filter(family => family.name === "created-family" ? isOwner : memberships.some(item => item.name === family.name));
   function viewFamilyMember(member: Member) {
     if (member.id === "mom") {
       setMemberViewer({ ...member, name: "王媽", realName: "王媽", birthday: "1989-03-24", gender: "女", relation: "", birthdayPublic: true, genderPublic: true, color: "#dce6d5", owned: true });
@@ -108,7 +123,7 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:731"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
           <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
@@ -122,15 +137,7 @@ export default function Component() {
             </p>
           </div>
         </div>
-        <div className="relative shrink-0 size-[45px]" data-node-id="7:733" data-name="媽媽">
-          <img
-            alt=""
-            className="absolute block inset-0 max-w-none size-full"
-            height="45"
-            src={img}
-            width="45"
-          />
-        </div>
+        <HeaderAvatar />
       </div>
       <AccountFamilyNavigation sections={familySections} />
       <div
@@ -286,11 +293,11 @@ export default function Component() {
             </p>
           </div>
           <div
-            className="content-stretch flex gap-[16px] items-start overflow-clip relative rounded-[20px] shrink-0 w-full"
+            className="content-stretch grid grid-cols-3 gap-[16px] items-start overflow-clip relative rounded-[20px] shrink-0 w-full"
             data-node-id="7:751"
             data-name="家庭"
           >
-            {!homeDeleted && <div
+            {availableFamilies.some(family => family.name === "我的家庭1") && <div
               className="content-stretch flex flex-[1_0_0] flex-col items-start justify-center min-w-px relative"
               data-node-id="7:752"
               data-name="我的家庭1"
@@ -301,7 +308,7 @@ export default function Component() {
                 data-node-id="7:753"
                 data-name="我的家庭1"
               >
-                <button type="button" aria-label={"查看" + familyDetails.name + "家庭資料"} onClick={(event) => { event.stopPropagation(); setDetailsOpen(true); }}
+                <button type="button" aria-label={"查看" + familyDetails.name + "家庭資料"} onClick={(event) => { event.stopPropagation(); setDetailsOpen("view"); }}
                   className="family-details-trigger content-stretch flex gap-[10px] items-center justify-center relative shrink-0 w-full"
                   data-node-id="7:754"
                 >
@@ -333,7 +340,7 @@ export default function Component() {
                 </p>
                 {familyMembers.map(member => <div key={member.id} className="family-current-member family-member-view-trigger" {...memberRowEvents(() => viewFamilyMember(member))} aria-label={"查看" + member.name + "個人資料"} data-member-id={member.id}>
                   <img src={assetPathPrefix + "/" + member.avatar} alt="" width="45" height="45"/>
-                  <div><strong>{member.name}</strong><small>{member.parent ? "(家長)" : ""}{member.id === "mom" ? "(我)" : ""}</small></div>
+                  <div><strong>{member.name}</strong><small>{member.parent ? "(家長)" : ""}{member.id === currentFamilyId ? "(我)" : ""}</small></div>
                   {member.hasEditedName && <span>{member.realName}</span>}
                 </div>)}
                 {canManageFamily && <div
@@ -352,7 +359,7 @@ export default function Component() {
                       編輯成員
                     </p>
                   </button>
-                  <button type="button" onClick={(event) => { event.stopPropagation(); setDetailsOpen(true); }}
+                  <button type="button" onClick={(event) => { event.stopPropagation(); setDetailsOpen("edit"); }}
                     className="bg-white border border-[#315e4c] border-solid content-stretch flex flex-[1_0_0] gap-[8px] items-center justify-center min-w-px overflow-clip px-[12px] py-[14px] relative rounded-[12px]"
                     data-node-id="7:783"
                     data-name="家庭資料"
@@ -374,7 +381,7 @@ export default function Component() {
                 ．目前登入家庭
               </p>
             </div>}
-            <div className="flex flex-1 min-w-0 flex-col items-stretch">
+            {availableFamilies.some(family => family.name === "王家") && <div className="flex flex-1 min-w-0 flex-col items-stretch">
             <div
               className="bg-white content-stretch flex flex-[1_0_0] flex-col gap-[10px] items-center min-w-px overflow-clip p-[22px] relative rounded-[20px]"
               style={{ border: "2px solid", borderColor: selectedFamily === "王家" ? "#056b0c" : "transparent" }}
@@ -419,12 +426,14 @@ export default function Component() {
 
             </div>
               {selectedFamily === "王家" && <p className="family-login-marker">．目前登入家庭</p>}
-            </div>
-            {createdFamily ? <section style={{ border: selectedFamily === "created-family" ? "2px solid #056b0c" : "2px solid transparent" }} className="created-family-card" aria-label={createdFamily.details.name}>
-              <button type="button" className="created-family-heading family-details-trigger" onClick={event => { event.stopPropagation(); setCreatedDetailsOpen(true); }}><img src={assetPathPrefix + "/5b005.png"} alt=""/><h3>{createdFamily.details.name}</h3></button>
+            </div>}
+            {!isOwner ? null : createdFamily ? <section style={{ border: selectedFamily === "created-family" ? "2px solid #056b0c" : "2px solid transparent" }} className="created-family-card" aria-label={createdFamily.details.name}>
+              <button type="button" className="created-family-heading family-details-trigger" onClick={event => { event.stopPropagation(); setCreatedDetailsOpen("view"); }}><img src={assetPathPrefix + "/5b005.png"} alt=""/><h3>{createdFamily.details.name}</h3></button>
               <p className="member-caption">家庭成員({createdFamily.members.length})</p>
               {createdFamily.members.map(member => <div key={member.id} className="family-current-member family-member-view-trigger" {...memberRowEvents(() => viewFamilyMember(member))} aria-label={"查看" + member.name + "個人資料"}><img src={assetPathPrefix + "/" + member.avatar} alt=""/><div><strong>{member.name}</strong><small>{member.parent ? "(家長)" : ""}{member.id === "mom" ? "(我)" : ""}</small></div>{member.hasEditedName && <span>{member.realName}</span>}</div>)}
-            </section> : <div
+              <button type="button" className="self-end rounded-xl border border-[#315e4c] px-6 py-3 text-[#315e4c]" onClick={() => setCreatedDetailsOpen("edit")}>家庭資料</button>
+            </section> : null}
+            {Array.from({ length: 3 - availableFamilies.length }, (_, slot) => <div key={slot}
               className="bg-white content-stretch flex flex-[1_0_0] flex-col gap-[10px] items-start min-w-px overflow-clip p-[22px] relative rounded-[20px]"
               data-node-id="7:846"
               data-name="空"
@@ -470,7 +479,7 @@ export default function Component() {
                   </p>
                 </button>
               </div>
-            </div>}
+            </div>)}
           </div>
           <div className="h-0 relative shrink-0 w-[1096px]" data-node-id="7:861">
             <div className="absolute inset-[-0.5px_0]">
@@ -525,21 +534,30 @@ export default function Component() {
               data-node-id="7:868"
               data-name="家庭成員"
             >
-              {relativesAdded.map(relative => <div key={relative.id} className="new-relative-card" data-relative-id={relative.id} style={{ backgroundColor: relative.color }}><img src={assetPathPrefix + "/" + relative.avatar} alt=""/><strong>{relative.name}</strong><p>{[relativeAge(relative.birthday) || relative.ageLabel, relative.relation].filter(Boolean).join(" · ")}</p><button type="button" onClick={event => { event.stopPropagation(); setRelativeEditor(relative); }}>個人資料</button></div>)}
+              {visibleRelatives.map(relative => <div key={relative.id} className="new-relative-card" data-relative-id={relative.id} style={{ backgroundColor: relative.color }}><img src={assetPathPrefix + "/" + relative.avatar} alt=""/><strong>{relative.name}</strong><p>{[relativeAge(relative.birthday) || relative.ageLabel, relative.relation].filter(Boolean).join(" · ")}</p><button type="button" onClick={event => { event.stopPropagation(); setRelativeEditor(relative); }}>個人資料</button></div>)}
             </div>
           </div>
         </div>
       </div>
       {memberViewer && <RelativeDialog initial={memberViewer} viewOnly onSave={() => {}} onClose={() => setMemberViewer(null)}/>}
-      {relativeEditor && <RelativeDialog initial={relativeEditor === "new" ? undefined : relativeEditor} onClose={() => setRelativeEditor(null)} onSave={relative => { const original = relativesAdded.find(item => item.id === relative.id); if (original?.owned === false) relative = { ...original, relation: relative.relation }; setFamilyMembers(items => items.map(item => item.id === relative.id ? { ...item, realName: relative.realName, name: item.hasEditedName ? item.name : relative.realName } : item)); setRelativesAdded(items => items.some(item => item.id === relative.id) ? items.map(item => item.id === relative.id ? relative : item) : [...items, relative]); setRelativeEditor(null); }} />}
+      {relativeEditor && <RelativeDialog initial={relativeEditor === "new" ? undefined : relativeEditor} onClose={() => setRelativeEditor(null)} onSave={relative => {
+        setRelation(member.id, relative.id, relative.relation);
+        const original = profiles.find(item => item.id === relative.id);
+        const updated = original && (!isOwner || original.owned === false) ? original : { ...relative, relation: original?.relation ?? "" };
+        setFamilyMembers(items => items.map(item => item.id === updated.id ? { ...item, realName: updated.realName, name: item.hasEditedName ? item.name : updated.realName } : item));
+        setRelativesAdded(items => original ? items.map(item => item.id === updated.id ? updated : item) : [...items, updated]);
+        if (relativeEditor === "new") setRelativeEditor(null);
+      }} />}
       {wangDetailsOpen && <FamilyDetailsDialog details={wangFamilyDetails} editable={false} actor="媽媽" familyId="208631" createdAt="2026/10/8" avatar="family-choice-wang.png" onSave={() => {}} onClose={() => setWangDetailsOpen(false)}/>}
       {joinOpen && <JoinFamilyDialog onClose={() => setJoinOpen(false)}/>}
-      {createdDetailsOpen && createdFamily && <FamilyDetailsDialog familyId={createdFamily.id} createdAt={createdFamily.createdAt} details={createdFamily.details} editable actor="媽媽" onSave={details => setCreatedFamily({ ...createdFamily, details })} onDelete={() => deleteFamily("created")} onClose={() => setCreatedDetailsOpen(false)} />}
-      {createOpen && <CreateFamilyDialog extraRelatives={relativesAdded} existingNames={availableFamilies.map(family => family.label ?? family.name)} onClose={() => setCreateOpen(false)} onCreate={family => { setCreatedFamily(family); setCreateOpen(false); }} />}
-      {detailsOpen && !homeDeleted && familyMembers.some(member => member.id === "mom") && <FamilyDetailsDialog details={familyDetails} editable={canManageFamily} actor={familyMembers.find(member => member.id === "mom")?.name ?? "媽媽"} onSave={next => { if (canManageFamily) setFamilyDetails(next); }} onDelete={() => deleteFamily("home")} onClose={() => setDetailsOpen(false)} />}
-      {canManageFamily && <FamilyMemberDialog extraRelatives={relativesAdded} members={familyMembers} setMembers={setFamilyMembers} open={memberDialogOpen} onClose={() => setMemberDialogOpen(false)} />}
+      {createdDetailsOpen && createdFamily && <FamilyDetailsDialog familyId={createdFamily.id} createdAt={createdFamily.createdAt} details={createdFamily.details} editable={createdDetailsOpen === "edit" && isOwner} actor="媽媽" onSave={details => setCreatedFamily({ ...createdFamily, details })} onDelete={() => deleteFamily("created")} onClose={() => setCreatedDetailsOpen(false)} />}
+      {createOpen && <CreateFamilyDialog extraRelatives={extraRelatives} existingNames={availableFamilies.map(family => family.label ?? family.name)} onClose={() => setCreateOpen(false)} onCreate={family => { setCreatedFamily(family); setCreateOpen(false); }} />}
+      {detailsOpen && !homeDeleted && currentFamilyMember && <FamilyDetailsDialog details={familyDetails} editable={detailsOpen === "edit" && canManageFamily} actor={currentFamilyMember.name} onSave={next => { if (canManageFamily) setFamilyDetails(next); }} onDelete={() => deleteFamily("home")} onClose={() => setDetailsOpen(false)} />}
+      {canManageFamily && <FamilyMemberDialog currentId={currentFamilyId} extraRelatives={extraRelatives} members={familyMembers} setMembers={setFamilyMembers} open={memberDialogOpen} onClose={() => setMemberDialogOpen(false)} />}
       {familyDialogOpen && <FamilySelectionDialog families={availableFamilies} selected={selectedFamily} onClose={closeFamilyDialog}
         onSelect={(name) => { setSelectedFamily(name); closeFamilyDialog(); }} />}
     </div>
   );
 }
+
+
