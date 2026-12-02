@@ -15,7 +15,7 @@
 .action-task-random { display:block; width:240px; max-width:100%; margin:auto; padding:10px 16px; border-radius:12px; background:#315e4c; color:white; font-size:16px; cursor:pointer; }
 .action-task-dialog { width:min(560px,calc(100vw - 32px)); color:#253e38; font-size:16px; line-height:1.7; }
 .action-task-dialog[open] { display:flex; flex-direction:column; overflow:hidden; }
-.action-task-body { min-height:0; overflow:auto; padding-right:4px; }
+.action-task-body { min-height:0; overflow:auto; scrollbar-gutter: stable; padding-right:4px; }
 .action-task-dialog .story-library-header { align-items:flex-start; flex-shrink:0; }
 .action-task-dialog .story-library-header h2 { font-size:26px; }
 .action-task-dialog h3 { font-size:16px; font-weight:500; color:#315e4c; }
@@ -40,6 +40,6 @@
 @media(max-width:700px) { .action-task-grid { grid-template-columns:1fr; } .action-task-footer { grid-template-columns:1fr; } .action-task-footer p { grid-column:1; } }
 @media(max-width:400px) { .action-task-card { flex-wrap:wrap; } }
 @media (max-height: 480px) {
-  .action-task-dialog[open] { display:block; overflow-y:auto; }
+  .action-task-dialog[open] { display:block; overflow-y:auto; scrollbar-gutter: stable; }
   .action-task-body { overflow:visible; }
 }

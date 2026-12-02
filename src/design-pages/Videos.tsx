@@ -1,12 +1,13 @@
 import VideoCategory from "../components/VideoCategory";
-import HeaderAvatar from "../components/HeaderAvatar";
+import CharacterActionTasks from "../components/CharacterActionTasks";
+import { offlineTasks } from "../data/offlineTasks";
+import HeaderAvatar, { HeaderFamilyName } from "../components/HeaderAvatar";
 import { CollapsibleSection, SectionToggle } from "../components/CollapsibleSection";
 
 const assetPathPrefix = `${import.meta.env.BASE_URL}assets`;
 const img = `${assetPathPrefix}/9cf24.png`;
 const imgVector11 = `${assetPathPrefix}/f0584.svg`;
 const imgVector1 = `${assetPathPrefix}/01bd7.svg`;
-const imgPlus = `${assetPathPrefix}/1d156.svg`;
 
 export default function Component() {
   return (
@@ -29,7 +30,7 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:1613"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
           <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
@@ -39,7 +40,7 @@ export default function Component() {
               <span className="font-['Noto_Sans_TC:Light'] font-light leading-[1.55] text-black">
                 目前登入家庭：
               </span>
-              <span className="font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55]">我的家庭1</span>
+              <HeaderFamilyName />
             </p>
           </div>
         </div>
@@ -302,156 +303,13 @@ export default function Component() {
               <img alt="" className="block max-w-none size-full" src={imgVector1} />
             </div>
           </div>
-          <div
-            className="content-stretch flex flex-col gap-[28px] items-start relative shrink-0 w-full"
-            data-node-id="7:1738"
-            data-name="關螢幕後的線下任務"
-          >
-            <p
-              className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-              data-node-id="7:1739"
-            >
-              關螢幕後的線下任務
-            </p>
-            <div
-              className="content-stretch flex flex-col gap-[10px] items-start relative shrink-0 w-full"
-              data-node-id="7:1750"
-            >
-              <div
-                className="content-stretch flex flex-col gap-[12px] items-center justify-center relative shrink-0 w-full"
-                data-node-id="7:1751"
-              >
-                <div
-                  className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full"
-                  data-node-id="7:1786"
-                >
-                  <div
-                    className="content-stretch flex gap-[12px] items-start relative shrink-0 w-full"
-                    data-node-id="7:1787"
-                  >
-                    <div
-                      className="bg-[#ffe6e6] content-stretch flex flex-[1_0_0] h-[60px] items-center justify-center min-w-px px-[20px] py-[10px] relative rounded-[12px]"
-                      data-node-id="7:1788"
-                    >
-                      <div
-                        className="[word-break:break-word] flex flex-col font-['Noto_Sans_TC:Medium'] font-medium justify-center leading-[0] relative shrink-0 text-[#293d35] text-[18px] text-center whitespace-nowrap"
-                        data-node-id="7:1789"
-                      >
-                        <p className="leading-none">任務名稱</p>
-                      </div>
-                      <div
-                        className="content-stretch flex flex-[1_0_0] h-[24px] items-center justify-end min-w-px relative"
-                        data-node-id="7:1790"
-                      />
-                    </div>
-                    <div
-                      className="bg-[#ffe6e6] content-stretch flex flex-[1_0_0] h-[60px] items-center justify-center min-w-px px-[20px] py-[10px] relative rounded-[12px]"
-                      data-node-id="7:1792"
-                    >
-                      <div
-                        className="[word-break:break-word] flex flex-col font-['Noto_Sans_TC:Medium'] font-medium justify-center leading-[0] relative shrink-0 text-[#293d35] text-[18px] text-center whitespace-nowrap"
-                        data-node-id="7:1793"
-                      >
-                        <p className="leading-none">任務名稱</p>
-                      </div>
-                      <div
-                        className="content-stretch flex flex-[1_0_0] h-[24px] items-center justify-end min-w-px relative"
-                        data-node-id="7:1794"
-                      />
-                    </div>
-                  </div>
-                  <div
-                    className="content-stretch flex gap-[12px] items-start relative shrink-0 w-full"
-                    data-node-id="7:1796"
-                  >
-                    <div
-                      className="bg-[#ffe6e6] content-stretch flex flex-[1_0_0] h-[60px] items-center justify-center min-w-px px-[20px] py-[10px] relative rounded-[12px]"
-                      data-node-id="7:1797"
-                    >
-                      <div
-                        className="[word-break:break-word] flex flex-col font-['Noto_Sans_TC:Medium'] font-medium justify-center leading-[0] relative shrink-0 text-[#293d35] text-[18px] text-center whitespace-nowrap"
-                        data-node-id="7:1798"
-                      >
-                        <p className="leading-none">任務名稱</p>
-                      </div>
-                      <div
-                        className="content-stretch flex flex-[1_0_0] h-[24px] items-center justify-end min-w-px relative"
-                        data-node-id="7:1799"
-                      />
-                    </div>
-                    <div
-                      className="bg-[#ffe6e6] content-stretch flex flex-[1_0_0] h-[60px] items-center justify-center min-w-px px-[20px] py-[10px] relative rounded-[12px]"
-                      data-node-id="7:1801"
-                    >
-                      <div
-                        className="[word-break:break-word] flex flex-col font-['Noto_Sans_TC:Medium'] font-medium justify-center leading-[0] relative shrink-0 text-[#293d35] text-[18px] text-center whitespace-nowrap"
-                        data-node-id="7:1802"
-                      >
-                        <p className="leading-none">任務名稱</p>
-                      </div>
-                      <div
-                        className="content-stretch flex flex-[1_0_0] h-[24px] items-center justify-end min-w-px relative"
-                        data-node-id="7:1803"
-                      />
-                    </div>
-                  </div>
-                </div>
-                <div className="h-[28px] relative shrink-0 w-full" data-node-id="7:1805">
-                  <div
-                    className="absolute content-stretch flex items-center justify-center left-0 px-[382px] top-[7px] w-[1096px]"
-                    data-node-id="7:1806"
-                  >
-                    <p
-                      className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-none relative shrink-0 text-[#69786f] text-[14px] text-center whitespace-nowrap"
-                      data-node-id="7:1807"
-                    >
-                      點選任務查看內容，或隨機抽取一項
-                    </p>
-                  </div>
-                  <a
-                    className="absolute bg-white border border-[#315e4c] border-solid content-stretch cursor-pointer flex gap-[8px] items-center justify-center left-[1000px] overflow-clip px-[12px] py-[6px] rounded-[12px] top-0"
-                    data-node-id="7:1808"
-                    data-name="展開全部"
-                  >
-                    <div
-                      className="relative shrink-0 size-[16px]"
-                      data-node-id="I7:1808;4185:3780"
-                      data-name="Plus"
-                    >
-                      <img
-                        alt=""
-                        className="absolute block inset-0 max-w-none size-full"
-                        src={imgPlus}
-                      />
-                    </div>
-                    <p
-                      className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-none relative shrink-0 text-[#315e4c] text-[12px] text-left whitespace-nowrap"
-                      data-node-id="I7:1808;4185:3781"
-                    >
-                      展開全部
-                    </p>
-                  </a>
-                </div>
-              </div>
-              <div
-                className="content-stretch flex flex-col items-center relative shrink-0 w-full"
-                data-node-id="7:1809"
-              >
-                <div
-                  className="bg-[#315e4c] border border-black border-solid content-stretch flex flex-col items-center justify-center overflow-clip py-[10px] relative rounded-[12px] shrink-0 w-[240px]"
-                  data-node-id="7:1810"
-                  data-name="隨機抽取"
-                >
-                  <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[16px] text-white whitespace-nowrap"
-                    data-node-id="7:1811"
-                  >
-                    隨機抽取
-                  </p>
-                </div>
-              </div>
+          <CollapsibleSection label="關螢幕後的線下任務" className="flex w-full flex-col items-start gap-3" data-name="關螢幕後的線下任務" data-node-id="7:1738">
+            <div className="flex w-full items-center gap-7">
+              <h2 className="flex-1 font-['Noto_Sans_TC:Bold'] text-[23px] font-bold leading-[1.6] text-[#253e38]">關螢幕後的線下任務</h2>
+              <SectionToggle />
             </div>
-          </div>
+            <CharacterActionTasks tasks={offlineTasks} showThemes={false} />
+          </CollapsibleSection>
         </div>
       </div>
     </div>

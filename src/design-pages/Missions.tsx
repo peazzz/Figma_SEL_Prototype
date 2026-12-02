@@ -1,4 +1,4 @@
-import HeaderAvatar from "../components/HeaderAvatar";
+import HeaderAvatar, { HeaderFamilyName } from "../components/HeaderAvatar";
 import { CollapsibleSection, SectionToggle } from "../components/CollapsibleSection";
 
 const assetPathPrefix = `${import.meta.env.BASE_URL}assets`;
@@ -27,7 +27,7 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:1815"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
           <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
@@ -37,7 +37,7 @@ export default function Component() {
               <span className="font-['Noto_Sans_TC:Light'] font-light leading-[1.55] text-black">
                 目前登入家庭：
               </span>
-              <span className="font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55]">我的家庭1</span>
+              <HeaderFamilyName />
             </p>
           </div>
         </div>
@@ -249,54 +249,16 @@ export default function Component() {
               <img alt="" className="block max-w-none size-full" src={imgVector1} />
             </div>
           </div>
-          <CollapsibleSection label="情緒天氣站"
-            className="content-stretch flex flex-col gap-[28px] items-start relative shrink-0 w-full"
-            data-node-id="7:1843"
-            data-name="情緒天氣站"
-          >
-            <div
-              className="content-stretch flex gap-[28px] items-center relative shrink-0 w-full"
-              data-node-id="7:1844"
-            >
-              <p
-                className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-                data-node-id="7:1845"
-              >
-                情緒天氣站
-              </p>
-              <SectionToggle />
-            </div>
-          </CollapsibleSection>
-          <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-            data-node-id="7:1856"
-          >
-            停一下再說
-          </p>
-          <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-            data-node-id="7:1857"
-          >
-            角色轉轉轉
-          </p>
-          <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-            data-node-id="7:1858"
-          >
-            家庭小會議
-          </p>
-          <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-            data-node-id="7:1859"
-          >
-            修復小行動
-          </p>
-          <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[23px] whitespace-nowrap"
-            data-node-id="7:1860"
-          >
-            數位同理任務
-          </p>
+          {["情緒天氣站", "停一下再說", "角色轉轉轉", "家庭小會議", "修復小行動", "數位同理任務"].map(label => (
+            <CollapsibleSection key={label} label={label} defaultExpanded={false} data-name={label}
+              className="w-full shrink-0 border-b border-[#cdd9d1] pb-4">
+              <div className="flex w-full items-center justify-between gap-4">
+                <p className="text-[23px] leading-[1.6] font-bold text-[#253e38]">{label}</p>
+                <SectionToggle />
+              </div>
+              <div className="min-h-10" />
+            </CollapsibleSection>
+          ))}
         </div>
       </div>
     </div>

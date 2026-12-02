@@ -3,12 +3,16 @@ import { createPortal } from "react-dom";
 import { useCategoryFilter } from "../useCategoryFilter";
 import { personKinds, personRegions, roleModelStories, type RoleModelStory } from "../data/roleModelStories";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
+import StorySpread from "./StorySpread";
+import StoryEditor from "./StoryEditor";
+import AdminEditButton from "./AdminEditButton";
 import StoryFilterLabel from "./StoryFilterLabel";
 import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
 import "./RoleModelStoryLibrary.css";
 
 
+const libraryStories = [...roleModelStories];
 function RoleModelDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listScrollTop = useRef(0);
@@ -17,9 +21,10 @@ function RoleModelDialog({ onClose }: { onClose: () => void }) {
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<RoleModelStory | null>(null);
+  const [editing, setEditing] = useState(false);
   const regions = useCategoryFilter(personRegions);
   const kinds = useCategoryFilter(personKinds);
-  const filtered = roleModelStories.filter(story =>
+  const filtered = libraryStories.filter(story =>
     regions.matches(story.region) && kinds.matches(story.kind) &&
     `${story.person} ${story.title} ${story.region} ${story.kind}`.includes(query.trim()));
 
@@ -42,27 +47,22 @@ function RoleModelDialog({ onClose }: { onClose: () => void }) {
     </div>;
   }
 
-  return createPortal(<dialog ref={dialogRef} className="toolkit-dialog story-library-dialog" aria-labelledby="role-model-title" onCancel={onClose} onClick={event => closeDialogOnBackdrop(event, onClose)}>
+  return createPortal(<dialog ref={dialogRef} className={selected ? "toolkit-dialog story-library-dialog reading-dialog" : "toolkit-dialog story-library-dialog"} aria-labelledby="role-model-title" onCancel={onClose} onClick={event => closeDialogOnBackdrop(event, onClose)}>
     <header className="toolkit-dialog-header story-library-header">
       <div><h2 ref={titleRef} tabIndex={-1} id="role-model-title">{selected ? selected.title : "偉人與標竿人物故事"}</h2></div>
-      <button type="button" aria-label="關閉人物故事" onClick={onClose}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
+      <button type="button" aria-label={selected ? "關閉故事並返回清單" : "關閉人物故事"} onClick={selected ? () => setSelected(null) : onClose}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
     </header>
     {!selected && <div className="story-search-row">
       <input className="toolkit-search" type="search" aria-label="搜尋人物故事" placeholder="搜尋人物、故事或分類" value={query} onChange={event => setQuery(event.target.value)} />
       <button type="button" className="story-filter-toggle" title={filtersOpen ? "收合篩選" : "展開篩選"} aria-label={filtersOpen ? "收合人物篩選" : "展開人物篩選"} aria-expanded={filtersOpen} aria-controls="role-model-filters" onClick={() => setFiltersOpen(value => !value)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
       </button>
+      <AdminEditButton add onClick={() => setEditing(true)} />
     </div>}
     <div className="story-results-area">
       {!selected && <div id="role-model-filters" className="toolkit-filters story-filters" hidden={!filtersOpen}>{filters("人物地域", personRegions, regions)}{filters("人物類型", personKinds, kinds)}</div>}
       <div ref={bodyRef} className="story-library-body">
-        {selected ? <article className="story-reader">
-          <button type="button" className="story-back" onClick={() => setSelected(null)}>← 返回人物故事</button>
-          <p className="story-reader-meta">{selected.person} · {selected.region} · {selected.kind}</p>
-          <div className="story-reader-text">{selected.paragraphs.map((paragraph, index) => <p key={index}>{paragraph}</p>)}</div>
-          <section className="story-discussion"><h3>一起聊聊</h3><ol>{selected.prompts.map(prompt => <li key={prompt}>{prompt}</li>)}</ol><h3>把故事帶進生活</h3><p>{selected.activity}</p></section>
-          <p className="story-reader-source">人物資料參考：<a href={selected.source.url} target="_blank" rel="noreferrer">{selected.source.label} ↗</a></p>
-        </article> : <>
+        {selected ? <StorySpread key={selected.id} story={selected} /> : <>
           <div className="role-model-grid">{filtered.map(story => <button type="button" className="role-model-card" key={story.id} aria-label={`閱讀${story.person}：${story.title}，${story.region}，${story.kind}`} onClick={() => {
             listScrollTop.current = bodyRef.current?.scrollTop ?? 0;
             setSelected(story);
@@ -78,6 +78,11 @@ function RoleModelDialog({ onClose }: { onClose: () => void }) {
         </>}
       </div>
     </div>
+    {editing && <StoryEditor person fields={{ 人物地域: personRegions, 人物類型: personKinds }} onClose={() => setEditing(false)} onCreate={(story, data) => {
+      libraryStories.unshift({ ...story, person: String(data.get("person")).trim(), region: personRegions[Number(data.get("人物地域"))], kind: personKinds[Number(data.get("人物類型"))], color: "#dce6d5", symbol: "人", activity: "" });
+      setQuery(""); regions.toggle("全部"); kinds.toggle("全部");
+      setEditing(false); bodyRef.current?.scrollTo(0, 0);
+    }} />}
   </dialog>, document.body);
 }
 

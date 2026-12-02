@@ -1,4 +1,4 @@
-import HeaderAvatar from "../components/HeaderAvatar";
+import HeaderAvatar, { HeaderFamilyName } from "../components/HeaderAvatar";
 import { AccountLifecycleContext, RemovedAccountMembersContext, SessionMemberContext, switchableMembers } from "../components/HeaderAvatar";
 import DeleteAccountDialog from "../components/DeleteAccountDialog";
 import ViewPermissionsDialog from "../components/ViewPermissions";
@@ -63,6 +63,8 @@ export default function Component() {
   const [memberPins, setMemberPins] = useState<Record<string, { hasPin: boolean; required: boolean }>>({ [accountMembers[0].id]: { hasPin: true, required: true } });
   const [members, setMembers] = useState(accountMembers.filter(member => !removedMembers.ids.includes(member.id)).map(member => ({ ...member, birthdayPublic: true, genderPublic: true, relation: "", color: "" })));
   const member = members[selectedMember];
+  const isOwner = sessionMember.id === switchableMembers[0].id;
+  const canEdit = isOwner || sessionMember.id === member.id;
   const memberEmail = memberEmails[member.id] ?? null;
   const pin = memberPins[member.id] ?? { hasPin: false, required: false };
   function updateMemberPin(hasPin: boolean) {
@@ -73,7 +75,7 @@ export default function Component() {
     setMemberEmails(current => ({ ...current, [member.id]: email }));
   }
   function removeSelectedMember() {
-    if (selectedMember === 0) return;
+    if (!isOwner || selectedMember === 0) return;
     const id = member.id;
     setMembers(current => current.filter(item => item.id !== id));
     removedMembers.remove(id);
@@ -83,7 +85,7 @@ export default function Component() {
     setRemovingMember(false);
   }
   function addAccountMember(profile: RelativeProfile) {
-    if (members.length >= 6) return;
+    if (!isOwner || members.length >= 6) return;
     const photo = `${assetPathPrefix}/${profile.profileAvatar ?? profile.avatar}`;
     const birthday = profile.birthday ? profile.birthday.split("-").map(Number).map((part, index) => part + ["年", "月", "日"][index]).join("") : "";
     setMembers(current => [...current, {
@@ -130,7 +132,7 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:567"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
           <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
@@ -140,7 +142,7 @@ export default function Component() {
               <span className="font-['Noto_Sans_TC:Light'] font-light leading-[1.55] text-black">
                 目前登入家庭：
               </span>
-              <span className="font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55]">我的家庭1</span>
+              <HeaderFamilyName />
             </p>
           </div>
         </div>
@@ -291,10 +293,10 @@ export default function Component() {
           </div>
           <div className="account-member-picker" aria-label="帳號成員">
             {members.map((person, index) => <button type="button" key={person.id} aria-label={"查看" + person.name + "帳號資訊"} aria-pressed={selectedMember === index} onClick={event => { event.stopPropagation(); setSelectedMember(index); }}><img src={person.photo} style={{ backgroundColor: person.color || undefined }} alt="" width="120" height="120"/>{index === 0 && <span>帳號持有人</span>}</button>)}
-            {members.length < 6 && <button type="button" className="account-member-add" aria-label="新增帳號成員" title="新增帳號成員" onClick={event => { event.stopPropagation(); setAddingMember(true); }}><img src={img5} alt="" width="120" height="120"/></button>}
+            {isOwner && members.length < 6 && <button type="button" className="account-member-add" aria-label="新增帳號成員" title="新增帳號成員" onClick={event => { event.stopPropagation(); setAddingMember(true); }}><img src={img5} alt="" width="120" height="120"/></button>}
           </div>
-          <div
-            className="content-stretch flex flex-col gap-[10px] items-end relative shrink-0 w-full"
+          <fieldset disabled={!canEdit}
+            className="disabled:[&_button]:hidden content-stretch flex flex-col gap-[10px] items-end relative shrink-0 w-full"
             data-node-id="7:596"
           >
             <div
@@ -542,7 +544,7 @@ export default function Component() {
               className="content-stretch flex gap-[10px] items-center pt-[12px] relative shrink-0"
               data-node-id="7:651"
             >
-              {selectedMember !== 0 && <>
+              {isOwner && selectedMember !== 0 && <>
                 {sessionMember.id === switchableMembers[0].id && <button type="button" onClick={event => { event.stopPropagation(); setViewPermissionsOpen(true); }} className="flex items-center gap-[8px] rounded-[10px] border border-[#cadbd0] bg-[#e8f0eb] px-[16px] py-[10px] text-[18px] font-medium text-[#315e4c]">
                   觀看權限
                   <svg aria-hidden="true" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round">
@@ -585,7 +587,7 @@ export default function Component() {
                 </div>
               </button>}
             </div>
-          </div>
+          </fieldset>
           <div className="h-0 relative shrink-0 w-[1096px]" data-node-id="7:663">
             <div className="absolute inset-[-0.5px_0]">
               <img alt="" className="block max-w-none size-full" src={imgVector2} />
@@ -618,20 +620,21 @@ export default function Component() {
           </div>
         </div>
       </div>
-      {credentialDialog && <AccountCredentialDialog kind={credentialDialog} loginEmail={memberEmail ?? ""} onUnbindEmail={() => updateMemberEmail(null)} onBindEmail={updateMemberEmail} onClose={() => setCredentialDialog(null)} onForgotPin={() => { setCredentialDialog(null); setForgotPinOpen(true); }} onPinSet={() => updateMemberPin(true)} />}
-      {passwordDialogOpen && ownerEmail && <AccountPasswordDialog ownerEmail={ownerEmail} onClose={() => setPasswordDialogOpen(false)} />}
-      {forgotPinOpen && <AccountPasswordDialog ownerEmail={memberEmail} onClose={() => setForgotPinOpen(false)} onRemovePin={() => updateMemberPin(false)} onBindEmail={() => { setForgotPinOpen(false); setCredentialDialog("email"); }} />}
-      {addingMember && <RelativeDialog title="新增帳號成員" allowMemberId={false} onSave={addAccountMember} onClose={() => setAddingMember(false)} />}
+      {canEdit && credentialDialog && <AccountCredentialDialog kind={credentialDialog} loginEmail={memberEmail ?? ""} onUnbindEmail={() => updateMemberEmail(null)} onBindEmail={updateMemberEmail} onClose={() => setCredentialDialog(null)} onForgotPin={() => { setCredentialDialog(null); setForgotPinOpen(true); }} onPinSet={() => updateMemberPin(true)} />}
+      {canEdit && passwordDialogOpen && ownerEmail && <AccountPasswordDialog ownerEmail={ownerEmail} onClose={() => setPasswordDialogOpen(false)} />}
+      {canEdit && forgotPinOpen && <AccountPasswordDialog ownerEmail={memberEmail} onClose={() => setForgotPinOpen(false)} onRemovePin={() => updateMemberPin(false)} onBindEmail={() => { setForgotPinOpen(false); setCredentialDialog("email"); }} />}
+      {isOwner && addingMember && <RelativeDialog title="新增帳號成員" allowMemberId={false} onSave={addAccountMember} onClose={() => setAddingMember(false)} />}
       {deletingAccount && <DeleteAccountDialog onClose={() => setDeletingAccount(false)} onConfirm={deleteAccount} />}
-      {removingMember && selectedMember !== 0 && <RemoveAccountMemberDialog name={member.name} onClose={() => setRemovingMember(false)} onConfirm={removeSelectedMember} />}
-      {viewPermissionsOpen && selectedMember !== 0 && <ViewPermissionsDialog memberId={member.id} members={members.slice(1)} onSelectMember={id => { const index = members.findIndex(person => person.id === id); if (index > 0) setSelectedMember(index); }} onClose={() => setViewPermissionsOpen(false)} />}
-      {editing && <div className="account-edit-overlay" onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) setEditing(null); }}>
+      {isOwner && removingMember && selectedMember !== 0 && <RemoveAccountMemberDialog name={member.name} onClose={() => setRemovingMember(false)} onConfirm={removeSelectedMember} />}
+      {isOwner && viewPermissionsOpen && selectedMember !== 0 && <ViewPermissionsDialog memberId={member.id} members={members.slice(1)} onSelectMember={id => { const index = members.findIndex(person => person.id === id); if (index > 0) setSelectedMember(index); }} onClose={() => setViewPermissionsOpen(false)} />}
+      {canEdit && editing && <div className="account-edit-overlay" onClick={event => { event.stopPropagation(); if (event.target === event.currentTarget) setEditing(null); }}>
         <form className="account-edit-dialog" role="dialog" aria-modal="true" aria-label={"編輯" + { name: "名稱", birthday: "生日", gender: "性別" }[editing]} onSubmit={event => { event.preventDefault(); saveEdit(); }}>
           <h2>編輯{{ name: "名稱", birthday: "生日", gender: "性別" }[editing]}</h2>
-          {editing === "gender" ? <select autoFocus aria-label="性別" value={draft} onChange={event => setDraft(event.target.value)}>{["男性", "女性", "其他"].map(value => <option key={value}>{value}</option>)}</select> : <input autoFocus aria-label={editing === "name" ? "名稱" : "生日"} required maxLength={40} type={editing === "birthday" ? "date" : "text"} max={editing === "birthday" ? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }) : undefined} value={draft} onChange={event => setDraft(event.target.value)}/>}
+          {editing === "gender" ? <select autoFocus aria-label="性別" value={draft} onChange={event => setDraft(event.target.value)}>{["男性", "女性", "其他"].map(value => <option key={value}>{value}</option>)}</select> : <DateField autoFocus aria-label={editing === "name" ? "名稱" : "生日"} required maxLength={40} type={editing === "birthday" ? "date" : "text"} max={editing === "birthday" ? new Date().toLocaleDateString("en-CA", { timeZone: "Asia/Taipei" }) : undefined} value={draft} onChange={event => setDraft(event.target.value)}/>}
           <div><button type="button" onClick={() => setEditing(null)}>取消</button><button type="submit">儲存</button></div>
         </form>
       </div>}
     </div>
   );
 }
+import DateField from "../components/DateField";

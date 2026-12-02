@@ -1,6 +1,6 @@
 .view-permissions-dialog[open] { display:flex; flex-direction:column; max-height:calc(100dvh - 32px); overflow:hidden; }
 .view-permissions-dialog header, .view-member-picker { flex-shrink:0; }
-.view-permissions-list { min-height:0; overflow:auto; }
+.view-permissions-list { min-height:0; overflow:auto; scrollbar-gutter: stable; }
 .view-member-picker { display:grid; grid-template-columns:repeat(auto-fit,minmax(72px,1fr)); gap:8px; margin-bottom:16px; }
 .view-member-choice { display:flex; flex-direction:column; align-items:center; gap:6px; padding:8px 4px; border:1px solid transparent; border-radius:12px; color:#64766f; font-size:14px; line-height:1.55; cursor:pointer; min-width:0; }
 .view-member-choice img { width:48px; height:48px; border-radius:50%; object-fit:cover; }

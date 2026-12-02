@@ -1,0 +1,3 @@
+.date-field-display { position: relative; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px; min-width: 0; padding: 5px 8px; color: inherit; border-radius: 6px; }
+.date-field-display > input:is([type=date], [type=month]) { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+.date-field-display:focus-within { outline: 2px solid #679d86; outline-offset: 1px; }

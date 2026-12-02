@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
+import { useSelActivity } from "./WeeklySel";
 import { createPortal } from "react-dom";
-import { characterTasks, type CharacterTask } from "../data/characterTasks";
+import { characterTasks } from "../data/characterTasks";
 import { useCategoryFilter } from "../useCategoryFilter";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
 import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
 import "./CharacterActionTasks.css";
 
-const themes = [...new Set(characterTasks.map(task => task.theme))];
+type CharacterTask = { id: string; title: string; theme: string; duration: string; description: string; steps: readonly string[]; question: string };
 const previewSize = 4;
 const listPageSize = 10;
 
-function TaskDialog({ task, checked, completed, onCheck, onComplete, onReset, onClose }: {
+function TaskDialog({ task, showThemes, checked, completed, onCheck, onComplete, onReset, onClose }: {
+  showThemes: boolean;
   task: CharacterTask;
   checked: number[];
   completed: boolean;
@@ -42,7 +44,7 @@ function TaskDialog({ task, checked, completed, onCheck, onComplete, onReset, on
       <button type="button" aria-label="關閉任務詳情" onClick={onClose}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button>
     </header>
     <div className="action-task-body">
-    <div className="action-task-meta"><span className="action-task-tag">{task.theme}</span><span>{task.duration}</span></div>
+    <div className="action-task-meta">{showThemes && <span className="action-task-tag">{task.theme}</span>}<span>{task.duration}</span></div>
     <p className="action-task-description">{task.description}</p>
     <h3>一起試試看</h3>
     <p className="action-task-hint">完成一個步驟，就勾選一次。</p>
@@ -59,7 +61,8 @@ function TaskDialog({ task, checked, completed, onCheck, onComplete, onReset, on
   </dialog>, document.body);
 }
 
-export default function CharacterActionTasks() {
+export default function CharacterActionTasks({ tasks = characterTasks, showThemes = true }: { tasks?: readonly CharacterTask[]; showThemes?: boolean }) {
+  const themes = [...new Set(tasks.map(task => task.theme))];
   const filter = useCategoryFilter(themes);
   const [expanded, setExpanded] = useState(false);
   const [listPage, setListPage] = useState(1);
@@ -68,13 +71,14 @@ export default function CharacterActionTasks() {
   const [completed, setCompleted] = useState<string[]>([]);
   const lastDraw = useRef<string | null>(null);
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const filtered = characterTasks.filter(task => filter.matches(task.theme));
+  const filtered = showThemes ? tasks.filter(task => filter.matches(task.theme)) : tasks;
   const listPages = Math.ceil(filtered.length / listPageSize);
   const visible = expanded
     ? filtered.slice((listPage - 1) * listPageSize, listPage * listPageSize)
     : filtered.slice(0, previewSize);
 
-  function open(task: CharacterTask, button: HTMLButtonElement) { trigger.current = button; setSelected(task); }
+  const recordActivity = useSelActivity();
+  function open(task: CharacterTask, button: HTMLButtonElement) { recordActivity(task.theme, task.title); trigger.current = button; setSelected(task); }
   useEffect(() => {
     if (!selected) trigger.current?.focus({ preventScroll: true });
   }, [selected]);
@@ -90,11 +94,11 @@ export default function CharacterActionTasks() {
   }
 
   return <div className="character-action-tasks" onClick={event => event.stopPropagation()}>
-    <div className="toolkit-filters action-task-filters"><div role="group" aria-label="任務品格主題"><span>品格主題：</span>{["全部", ...themes].map(value => <button type="button" key={value} aria-pressed={filter.isSelected(value)} onClick={() => { filter.toggle(value); setListPage(1); }}>{value}</button>)}</div></div>
+    {showThemes && <div className="toolkit-filters action-task-filters"><div role="group" aria-label="任務品格主題"><span>品格主題：</span>{["全部", ...themes].map(value => <button type="button" key={value} aria-pressed={filter.isSelected(value)} onClick={() => { filter.toggle(value); setListPage(1); }}>{value}</button>)}</div></div>}
     <div className="action-task-grid" id="character-action-list">{visible.map(task => <button type="button" className="action-task-card" key={task.id} aria-haspopup="dialog" onClick={event => open(task, event.currentTarget)}>
       <span className="action-task-card-title">{task.title}</span>
       {completed.includes(task.id) && <span className="action-task-done" role="img" aria-label="已完成" title="已完成">✓</span>}
-      <span className="action-task-tag">{task.theme}</span>
+      {showThemes && <span className="action-task-tag">{task.theme}</span>}
     </button>)}</div>
     {expanded && listPages > 1 && (
       <nav className="story-pagination" aria-label="任務清單分頁">
@@ -104,7 +108,7 @@ export default function CharacterActionTasks() {
       </nav>
     )}
     <div className="action-task-footer">
-      <p>點選任務查看內容，或依所選主題隨機抽取一項</p>
+      <p>{showThemes ? "點選任務查看內容，或依所選主題隨機抽取一項" : "點選任務查看內容，或隨機抽取一項"}</p>
       {(expanded || filtered.length > previewSize) && (
         <button type="button" aria-expanded={expanded} aria-controls="character-action-list" onClick={() => {
           setListPage(1);
@@ -119,7 +123,7 @@ export default function CharacterActionTasks() {
       )}
     </div>
     <button type="button" className="action-task-random" onClick={event => draw(event.currentTarget)}>隨機抽取</button>
-    {selected && <TaskDialog task={selected} checked={progress[selected.id] ?? []} completed={completed.includes(selected.id)} onClose={close}
+    {selected && <TaskDialog task={selected} showThemes={showThemes} checked={progress[selected.id] ?? []} completed={completed.includes(selected.id)} onClose={close}
       onCheck={index => setProgress(current => { const checked = current[selected.id] ?? []; return { ...current, [selected.id]: checked.includes(index) ? checked.filter(value => value !== index) : [...checked, index] }; })}
       onComplete={() => setCompleted(current => current.includes(selected.id) ? current : [...current, selected.id])}
       onReset={() => { setProgress(current => ({ ...current, [selected.id]: [] })); setCompleted(current => current.filter(id => id !== selected.id)); }} />}

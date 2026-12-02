@@ -1,0 +1,20 @@
+.family-calendar {
+  display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 22px;
+  width: min(100%, 760px); padding: 18px; border: 1px solid #d6ded3; border-radius: 16px;
+  background: white; color: #253e38; container-type: inline-size;
+}
+.family-calendar-month { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+.family-calendar-month button { width: 32px; height: 32px; border: 1px solid #d6ded3; border-radius: 50%; font: 22px/1 sans-serif; }
+.family-calendar-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px 0; justify-items: center; align-items: center; font-size: 15px; }
+.family-calendar-days > span { color: #617068; font-size: 13px; padding-bottom: 4px; }
+.family-calendar-days button { position: relative; width: min(100%, 34px); height: 34px; border-radius: 50%; }
+.family-calendar-days button:hover { background: #edf3ee; }
+.family-calendar-days button[aria-pressed="true"] { background: #315e4c; color: white; }
+.family-calendar-days button span { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); width: 4px; height: 4px; border-radius: 50%; background: currentColor; }
+.family-calendar-key { margin-top: 8px; color: #536d60; font-size: 12px; }
+.family-calendar-agenda { min-width: 0; padding: 14px 16px; border-radius: 12px; background: #f4f7f3; }
+.family-calendar-agenda > * + * { margin-top: 12px; }
+.family-calendar-agenda h3 { font-size: 16px; font-weight: 600; }
+@media (max-width: 700px) {
+  .family-calendar { grid-template-columns: minmax(0, 1fr); max-width: 400px; gap: 12px; padding: 12px; }
+}

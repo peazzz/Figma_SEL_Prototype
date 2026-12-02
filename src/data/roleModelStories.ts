@@ -12,7 +12,7 @@ type RoleModelStory = {
   paragraphs: string[];
   prompts: string[];
   activity: string;
-  source: { label: string; url: string };
+  source?: { label: string; url: string };
 };
 
 // Original reading summaries and discussion prompts; source links cover biographical facts.

@@ -58,8 +58,9 @@ export default function DigitalContract() {
   const [open, setOpen] = useState(false);
   const [step, setStep] = useState(1);
   const [preview, setPreview] = useState(false);
-  const { profile } = useFamilyProfile();
-  const [value, setValue] = useState<Contract>(() => ({ ...initialContract, family: profile.name, adults: profile.adults.join("、"), children: profile.members.join("、") }));
+  const { profile, selectedFamily } = useFamilyProfile();
+  const [draft, setValue] = useState<Contract>(() => ({ ...initialContract, adults: profile.adults.join("、"), children: profile.members.join("、") }));
+  const value = { ...draft, family: selectedFamily };
   const [error, setError] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -108,7 +109,7 @@ export default function DigitalContract() {
     );
   }
   const input = (key: keyof Contract, label: string, type = "text") => (
-    <label className="contract-field" key={key}>{label}<input type={type} value={value[key] as string} onChange={(event) => update(key, event.target.value)}
+    <label className="contract-field" key={key}>{label}<DateField type={type} value={value[key] as string} onChange={(event) => update(key, event.target.value)}
       required maxLength={type === "text" ? 100 : undefined} min={type === "number" ? 0 : undefined} max={type === "number" ? 1440 : undefined} step={type === "number" ? 1 : undefined} /></label>
   );
   const textarea = (key: keyof Contract, label: string) => (
@@ -118,14 +119,14 @@ export default function DigitalContract() {
     <div className="digital-contract-entry" onClick={(event) => event.stopPropagation()}>
       <h3>家庭數位契約產生器</h3>
       <p>一起約定使用時間、無螢幕情境與家庭承諾，產生可簽名的契約。</p>
-      <button ref={trigger} type="button" className="contract-primary" onClick={() => setOpen(true)} aria-haspopup="dialog">家庭數位契約產生器</button>
+      <button ref={trigger} type="button" className="contract-primary mt-auto self-start" onClick={() => setOpen(true)} aria-haspopup="dialog">開始</button>
       {open && createPortal(
         <dialog ref={dialog} className="digital-contract-dialog" aria-labelledby="digital-contract-title" onCancel={() => setOpen(false)}
           onClick={(event) => { event.stopPropagation(); if (event.target === event.currentTarget) { const r = event.currentTarget.getBoundingClientRect(); if (event.clientX < r.left || event.clientX > r.right || event.clientY < r.top || event.clientY > r.bottom) setOpen(false); } }}>
           <header className="contract-dialog-header"><div className="contract-title-row"><h2 ref={heading} tabIndex={-1} id="digital-contract-title">{preview ? "契約預覽" : "家庭數位契約產生器"}</h2>{!preview && <p role="status">步驟 {step} / 4：{["家庭與約定日期", "螢幕使用時間", "適用裝置與無螢幕情境", "我們的共同做法"][step - 1]}</p>}</div><button type="button" aria-label="關閉家庭數位契約" onClick={() => setOpen(false)}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="4" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
           {preview ? <><div className="contract-actions"><button type="button" onClick={() => setPreview(false)}>返回編輯</button><button type="button" className="contract-primary" onClick={() => window.print()}>列印契約／儲存 PDF</button></div><ContractPreview value={value} /></> :
             <form noValidate className="contract-form" onSubmit={generate}>
-              {step === 1 && <fieldset><legend>家庭與約定日期</legend><div className="contract-family-identity"><img src={import.meta.env.BASE_URL + "assets/" + profile.image} alt="" width="56" height="56" />{input("family", "家庭名稱")}</div>{memberChoices("adults", "家長／照顧者", profile.adults)}{memberChoices("children", "孩子／參與成員", profile.members)}<div className="contract-field-grid">{input("startDate", "開始日期", "date")}{input("reviewDate", "共同檢視日期", "date")}</div></fieldset>}
+              {step === 1 && <fieldset><legend>家庭與約定日期</legend><div className="contract-family-identity">{selectedFamily && <img src={import.meta.env.BASE_URL + "assets/" + profile.image} alt="" width="56" height="56" />}<p>{selectedFamily || "無"}</p></div>{memberChoices("adults", "家長／照顧者", profile.adults)}{memberChoices("children", "孩子／參與成員", profile.members)}<div className="contract-field-grid">{input("startDate", "開始日期", "date")}{input("reviewDate", "共同檢視日期", "date")}</div></fieldset>}
               {step === 2 && <fieldset><legend>螢幕使用時間</legend><p className="contract-note">依家庭作息與孩子需要共同決定，以下不預設建議時數。0 分鐘表示當日不安排休閒螢幕時間；可使用時段請填同一天內的範圍。</p><div className="contract-field-grid">{input("weekdayMinutes", "平日每日上限（分鐘）", "number")}{input("weekendMinutes", "假日每日上限（分鐘）", "number")}{input("weekdayStart", "平日可使用開始時間", "time")}{input("weekdayEnd", "平日可使用結束時間", "time")}{input("weekendStart", "假日可使用開始時間", "time")}{input("weekendEnd", "假日可使用結束時間", "time")}</div>{textarea("purpose", "適用範圍與特殊需求")}</fieldset>}
               {step === 3 && <><fieldset><legend>適用裝置（可複選）</legend><div className="contract-checks">{deviceOptions.map((option) => <label key={option}><input type="checkbox" checked={value.devices.includes(option)} onChange={() => toggle("devices", option)} />{option}</label>)}</div></fieldset>
               <fieldset><legend>無螢幕情境（可複選）</legend><div className="contract-checks">{screenFreeOptions.map((option) => <label key={option}><input type="checkbox" checked={value.screenFree.includes(option)} onChange={() => toggle("screenFree", option)} />{option}</label>)}</div>{textarea("safety", "內容、隱私與使用安全")}</fieldset></>}
@@ -137,3 +138,4 @@ export default function DigitalContract() {
     </div>
   );
 }
+import DateField from ".//DateField";

@@ -23,7 +23,7 @@ export function PersonIcon({ minus = false }: { minus?: boolean }) {
   return <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="9" cy="7" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-11h6"/>{!minus && <path d="M20 7v6"/>}</svg>;
 }
 
-export default function FamilyMemberDialog({ open, onClose, members, setMembers, extraRelatives = [] }: { extraRelatives?: Member[]; open: boolean; onClose: () => void; members: Member[]; setMembers: Dispatch<SetStateAction<Member[]>> }) {
+export default function FamilyMemberDialog({ currentId, open, onClose, members, setMembers, extraRelatives = [] }: { currentId: string; extraRelatives?: Member[]; open: boolean; onClose: () => void; members: Member[]; setMembers: Dispatch<SetStateAction<Member[]>> }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const titleRef = useRef<HTMLHeadingElement>(null);
   const [screen, setScreen] = useState<Screen>("edit");
@@ -55,9 +55,9 @@ export default function FamilyMemberDialog({ open, onClose, members, setMembers,
     return () => { dialog.close(); document.body.style.overflow = overflow; trigger?.focus({ preventScroll: true }); };
   }, [open]);
   useEffect(() => { if (open) titleRef.current?.focus({ preventScroll: true }); }, [screen, open]);
-  const canManage = members.some(member => member.id === "mom" && member.parent);
+  const canManage = members.some(member => member.id === currentId && member.parent);
   function toggleParent(member: Member) {
-    if (!canManage || (member.parent && member.id !== "mom")) return;
+    if (!canManage || (member.parent && member.id !== currentId)) return;
     if (member.parent) {
       if (members.filter(item => item.parent).length === 1) {
         setMessage("你是此家庭唯一的家長，請先將另一位成員晉升為家長，再取消自己的權限。"); return;
@@ -68,8 +68,8 @@ export default function FamilyMemberDialog({ open, onClose, members, setMembers,
     setMessage("");
   }
   function confirmDemotion() {
-    if (!canManage || !members.some(member => member.id !== "mom" && member.parent)) return;
-    setMembers(items => items.map(item => item.id === "mom" ? { ...item, parent: false } : item));
+    if (!canManage || !members.some(member => member.id !== currentId && member.parent)) return;
+    setMembers(items => items.map(item => item.id === currentId ? { ...item, parent: false } : item));
     onClose();
   }
   return createPortal(<dialog ref={dialogRef} className="family-member-dialog" aria-labelledby="family-member-title"
@@ -124,8 +124,8 @@ export default function FamilyMemberDialog({ open, onClose, members, setMembers,
     </form>}
     {screen === "permissions" && <>
       {members.map(member => <div className="member-row" key={member.id}><img src={import.meta.env.BASE_URL + "assets/" + member.avatar} alt=""/>
-        <span className="member-name">{member.name}<small>{member.parent ? "(家長)" : ""}{member.id === "mom" ? "(我)" : ""}</small></span>
-        {(!member.parent || member.id === "mom") && <button className="member-outline" aria-label={member.name + (member.parent ? "取消家長" : "晉升家長")} onClick={() => toggleParent(member)}><PersonIcon minus={member.parent}/>{member.parent ? "取消家長" : "晉升家長"}</button>}</div>)}
+        <span className="member-name">{member.name}<small>{member.parent ? "(家長)" : ""}{member.id === currentId ? "(我)" : ""}</small></span>
+        {(!member.parent || member.id === currentId) && <button className="member-outline" aria-label={member.name + (member.parent ? "取消家長" : "晉升家長")} onClick={() => toggleParent(member)}><PersonIcon minus={member.parent}/>{member.parent ? "取消家長" : "晉升家長"}</button>}</div>)}
       <footer><button className="member-back" onClick={() => navigate("edit")}>返回</button></footer>
     </>}
     {screen === "confirm-demotion" && <section aria-label="取消家長權限確認">
@@ -136,3 +136,5 @@ export default function FamilyMemberDialog({ open, onClose, members, setMembers,
     {message && <p className="member-message" role="status">{message}</p>}
   </dialog>, document.body);
 }
+
+

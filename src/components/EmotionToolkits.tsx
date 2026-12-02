@@ -2,6 +2,7 @@ import { useCategoryFilter } from "../useCategoryFilter";
 import { useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
+import AdminEditButton from "./AdminEditButton";
 import StoryFilterLabel from "./StoryFilterLabel";
 import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
@@ -73,6 +74,7 @@ function ToolkitDialog({ title, itemLabel, cards, kinds, initialKind, onClose }:
         <button type="button" className="story-filter-toggle" title={filtersOpen ? "收合篩選" : "展開篩選"} aria-label={(filtersOpen ? "收合" : "展開") + itemLabel + "篩選"} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(value => !value)}>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
         </button>
+        <AdminEditButton />
       </div>
       <div className="story-results-area" style={step ? { display: "none" } : undefined}>
         <div id={filtersId} className="toolkit-filters story-filters" hidden={!filtersOpen}>

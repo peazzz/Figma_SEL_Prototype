@@ -11,7 +11,7 @@
   border-radius: 30px;
   background: white;
   color: #253e38;
-  overflow-y: auto;
+  overflow-y: auto; scrollbar-gutter: stable;
 }
 .family-selection-dialog::backdrop { background: rgb(0 0 0 / 35%); }
 .family-selection-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding-bottom: 20px; margin-bottom: 10px; min-height: 72px; }

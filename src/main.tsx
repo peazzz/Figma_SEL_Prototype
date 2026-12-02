@@ -1,3 +1,4 @@
+import { MeetingProvider } from "./components/FamilyMeeting";
 import { FamilyProvider } from "./FamilyProfile";
 import React from "react";
 import ReactDOM from "react-dom/client";
@@ -15,6 +16,6 @@ try {
 
 ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
-    <FamilyProvider><App /></FamilyProvider>
+    <FamilyProvider><MeetingProvider><App /></MeetingProvider></FamilyProvider>
   </React.StrictMode>,
 );

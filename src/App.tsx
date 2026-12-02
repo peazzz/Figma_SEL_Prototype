@@ -1,5 +1,8 @@
 import AssistantWidget from "./components/AssistantWidget";
-import HeaderAvatar, { AccountLifecycleContext, RemovedAccountMembersContext, SessionMemberContext, switchableMembers, type SessionMember } from "./components/HeaderAvatar";
+import { createPortal } from "react-dom";
+import DemoLoginDialog from "./components/DemoLoginDialog";
+import { useFamilyProfile } from "./FamilyProfile";
+import HeaderAvatar, { demoAdmin, demoSessions, AccountLifecycleContext, familiesForMember, HeaderFamilyName, RemovedAccountMembersContext, SessionMemberContext, switchableMembers, type SessionMember } from "./components/HeaderAvatar";
 import AccountCredentialDialog from "./components/AccountCredentialDialog";
 import { ViewPermissionsContext, readViewSettings, type ViewGroup } from "./components/ViewPermissions";
 import { accountSections, familySections } from "./components/AccountFamilyNavigation";
@@ -47,6 +50,7 @@ const mainPages: PageDefinition[] = [
       { id: "emotion-coaching", label: "親子情緒教練" },
       { id: "conflict-repair", label: "衝突修復與家庭溝通" },
       { id: "digital-life", label: "健康數位生活與手機不育兒" },
+      { id: "family-meeting", label: "家庭會議模板" },
     ],
   },
   {
@@ -169,11 +173,11 @@ function DesignHeader() {
         data-name="品牌"
       >
         <p className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]">
-          (Logo)品格、和諧、幸福心園地
+          品格、和諧、幸福心園地
         </p>
         <p className="font-['Noto_Sans_TC:Regular'] text-[14px] whitespace-nowrap">
           <span className="font-['Noto_Sans_TC:Light'] text-black">目前登入家庭：</span>
-          <span className="font-['Noto_Sans_TC:Bold'] font-bold">我的家庭1</span>
+          <HeaderFamilyName />
         </p>
       </div>
       <HeaderAvatar />
@@ -318,7 +322,7 @@ function AvatarMenu({
   const [membersExpanded, setMembersExpanded] = useState(false);
   const closeButtonRef = useRef<HTMLButtonElement>(null);
   const removedMembers = useContext(RemovedAccountMembersContext);
-  const members = switchableMembers.filter(member => !removedMembers.ids.includes(member.id));
+  const members = demoSessions.filter(member => !removedMembers.ids.includes(member.id));
 
   useEffect(() => {
     closeButtonRef.current?.focus();
@@ -416,6 +420,13 @@ function AvatarMenu({
 }
 
 export default function App() {
+  const [loginOpen, setLoginOpen] = useState(false);
+  const { selectedFamily, setSelectedFamily } = useFamilyProfile();
+  function switchMember(member: SessionMember) {
+    const families = familiesForMember(member);
+    if (!families.some(family => family.name === selectedFamily)) setSelectedFamily(families[0]?.name ?? "");
+    setActiveMember(member);
+  }
   const [route, setRoute] = useState(readRoute);
   const [avatarMenuOpen, setAvatarMenuOpen] = useState(false);
   const [activeMember, setActiveMember] = useState(switchableMembers[0]);
@@ -458,7 +469,7 @@ export default function App() {
       }
     }
   }, [route, activeMember, viewSettings, avatarMenuOpen]);
-  const [logoutMessage, setLogoutMessage] = useState(false);
+  const [logoutMessage, setLogoutMessage] = useState("");
   const PageComponent = useMemo(() => route.page.component, [route.page]);
 
   useEffect(() => {
@@ -479,8 +490,8 @@ export default function App() {
   function handleClick(event: React.MouseEvent<HTMLDivElement>) {
     if (logoutReason) {
       event.preventDefault();
-      setLogoutMessage(true);
-      window.setTimeout(() => setLogoutMessage(false), 3000);
+      setLogoutMessage("請先登入帳號");
+      window.setTimeout(() => setLogoutMessage(""), 3000);
       return;
     }
     const target = event.target as HTMLElement;
@@ -499,7 +510,7 @@ export default function App() {
       return;
     }
 
-    if (text?.startsWith("目前登入家庭") || text === "我的家庭1")
+    if (text?.startsWith("目前登入家庭") || text === "我的家庭1" || target.closest('[data-name="品牌"] p')?.textContent?.trim().startsWith("目前登入家庭"))
       page = allPages.find((candidate) => candidate.id === "family");
     else if (name === "品牌") page = mainPages[0];
     else if (name && sideRoutes[name])
@@ -535,12 +546,14 @@ export default function App() {
   }
 
   return (
-    <AccountLifecycleContext.Provider value={{ deleteAccount, signedOut: Boolean(logoutReason) }}>
+    <AccountLifecycleContext.Provider value={{ deleteAccount, signedOut: Boolean(logoutReason), openLogin: () => { setLogoutMessage(""); setLoginOpen(true); } }}>
     <ViewPermissionsContext.Provider value={{ groups: viewGroups, settings: viewSettings, update: (memberId, key, visible) => { if (isOwner) setViewSettings(current => ({ ...current, [memberId]: { ...current[memberId], [key]: visible } })); } }}>
     <SessionMemberContext.Provider value={activeMember}>
-    <RemovedAccountMembersContext.Provider value={{ ids: removedMemberIds, remove: id => { setRemovedMemberIds(current => [...current, id]); if (activeMember.id === id) setActiveMember(switchableMembers[0]); setViewSettings(current => { const next = { ...current }; delete next[id]; return next; }); } }}>
-    <div className="design-page" onClick={handleClick}>
-      {logoutReason ? <Home /> : pageVisible ? <PageComponent /> : <><DesignHeader /><div className="flex"><DesignSidebar activePage="" /><p className="p-[40px] text-[#64766f]">此成員未開啟這個區塊的觀看權限，請選擇其他區塊。</p></div></>}
+    <RemovedAccountMembersContext.Provider value={{ ids: removedMemberIds, remove: id => { setRemovedMemberIds(current => [...current, id]); if (activeMember.id === id) switchMember(switchableMembers[0]); setViewSettings(current => { const next = { ...current }; delete next[id]; return next; }); } }}>
+    <div className="design-page" data-no-family={!selectedFamily || undefined} onClick={handleClick}>
+      {logoutReason ? <Home /> : !selectedFamily && (route.page.id === "home" || (activeMember.id === demoAdmin.id && route.page.id === "family")) ?
+        <><DesignHeader /><div className="flex"><DesignSidebar activePage={route.page.id} /><p className="p-[40px] text-[#64766f]">尚未加入家庭</p></div></> :
+        pageVisible ? <PageComponent /> : <><DesignHeader /><div className="flex"><DesignSidebar activePage="" /><p className="p-[40px] text-[#64766f]">此成員未開啟這個區塊的觀看權限，請選擇其他區塊。</p></div></>}
       <footer className="site-footer">
         Copyright © 2026 國立中央大學 學習與教學研究所
       </footer>
@@ -552,7 +565,7 @@ export default function App() {
             if (member.name === "王媽") {
               setAvatarMenuOpen(false);
               setPendingMember(member);
-            } else setActiveMember(member);
+            } else switchMember(member);
           }}
           onAccount={() => {
             setAvatarMenuOpen(false);
@@ -565,17 +578,26 @@ export default function App() {
           }}
           onLogout={() => {
             setAvatarMenuOpen(false);
-            setLogoutMessage(true);
+            setLogoutReason("logout");
+            setLogoutMessage("已登出");
             navigate(mainPages[0]);
-            window.setTimeout(() => setLogoutMessage(false), 3000);
+            window.setTimeout(() => setLogoutMessage(""), 3000);
           }}
         />
       )}
-      {pendingMember && <AccountCredentialDialog kind="switchPin" onClose={() => setPendingMember(null)} onPinSet={() => setActiveMember(pendingMember)} onForgotPin={() => { setPendingMember(null); setAvatarMenuOpen(false); navigate(allPages.find(page => page.id === "account")!); }} />}
-      {logoutMessage && (
+      {pendingMember && <AccountCredentialDialog kind="switchPin" onClose={() => setPendingMember(null)} onPinSet={() => switchMember(pendingMember)} onForgotPin={() => { setPendingMember(null); setAvatarMenuOpen(false); navigate(allPages.find(page => page.id === "account")!); }} />}
+      {loginOpen && createPortal(<DemoLoginDialog members={demoSessions.filter(member => !removedMemberIds.includes(member.id))}
+        onClose={() => setLoginOpen(false)} onLogin={(member, family) => {
+          setActiveMember(member);
+          setSelectedFamily(family);
+          setLoginOpen(false);
+          setLogoutReason(null);
+          navigate(mainPages[0]);
+        }} />, document.body)}
+      {logoutMessage && createPortal(
         <div aria-live="polite" className="logout-toast" role="status">
-          {logoutReason ? "請先登入帳號" : "已登出"}
-        </div>
+          {logoutMessage}
+        </div>, document.body
       )}
     </div>
     </RemovedAccountMembersContext.Provider>

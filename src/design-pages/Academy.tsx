@@ -1,4 +1,4 @@
-import HeaderAvatar from "../components/HeaderAvatar";
+import HeaderAvatar, { HeaderFamilyName } from "../components/HeaderAvatar";
 import FamilyMeeting from "../components/FamilyMeeting";
 import DigitalContract from "../components/DigitalContract";
 import AgeActivityLibrary from "../components/AgeActivityLibrary";
@@ -39,7 +39,7 @@ export default function Component() {
             className="flex-[1_0_0] font-['Noto_Serif_JP:Bold'] font-bold leading-[1.5] min-w-px relative text-[26px]"
             data-node-id="7:1021"
           >
-            (Logo)品格、和諧、幸福心園地
+            品格、和諧、幸福心園地
           </p>
           <div
             className="flex flex-col font-['Noto_Sans_TC:Regular'] font-normal justify-center leading-[0] relative shrink-0 text-[14px] whitespace-nowrap"
@@ -49,7 +49,7 @@ export default function Component() {
               <span className="font-['Noto_Sans_TC:Light'] font-light leading-[1.55] text-black">
                 目前登入家庭：
               </span>
-              <span className="font-['Noto_Sans_TC:Bold'] font-bold leading-[1.55]">我的家庭1</span>
+              <HeaderFamilyName />
             </p>
           </div>
         </div>
@@ -787,7 +787,7 @@ export default function Component() {
               data-node-id="7:1343"
             >
               <div className="flex flex-1 min-w-0 self-stretch"><DigitalContract /></div>
-              <div className="flex flex-1 min-w-0 self-stretch"><FamilyMeeting /></div>
+              <div data-name="家庭會議模板" className="flex flex-1 min-w-0 self-stretch scroll-mt-32"><FamilyMeeting /></div>
             </div>
           </div>
         </div>

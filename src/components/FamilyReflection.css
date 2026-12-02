@@ -1,0 +1,24 @@
+.family-reflection { width: min(100%,760px); padding: 20px; border: 1px solid #d6ded3; border-radius: 16px; background: white; color: #253e38; }
+.family-reflection > p { color: #586a62; margin-bottom: 12px; }
+.family-reflection form { display: grid; gap: 16px; margin-top: 16px; border-top: 1px solid #d6ded3; padding-top: 16px; }
+.family-reflection legend { font-weight: 600; margin-bottom: 5px; }
+.reflection-options { display: flex; flex-wrap: wrap; gap: 6px 14px; }
+.reflection-options label { display: inline-flex; align-items: center; gap: 5px; cursor: pointer; }
+.reflection-options input { accent-color: #315e4c; }
+.family-reflection :is(select,textarea) { border: 1px solid #a6b4ac; border-radius: 8px; padding: 6px 10px; max-width: 100%; }
+.family-reflection textarea { display: block; margin-top: 6px; width: 100%; }
+.family-reflection button { background: #315e4c; color: white; border-radius: 8px; padding: 7px 14px; }
+.reflection-entries { display: grid; width: 100%; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
+.reflection-entries > button { display: grid; gap: 6px; padding: 18px; text-align: left; border: 1px solid #b7cbbd; border-radius: 14px; background: #fff; color: #315e4c; }
+.reflection-entries > button:enabled:hover { background: #edf4ee; border-color: #315e4c; }
+.reflection-entries > button:disabled { color: #707974; border-color: #d9dedb; background: #eef0ee; cursor: default; }
+.reflection-entries > button span { font-size: 14px; }
+.reflection-dialog { position: fixed; inset: 0; margin: auto; max-width: calc(100vw - 24px); max-height: calc(100dvh - 32px); overflow: auto; scrollbar-gutter: stable; }
+.reflection-dialog::backdrop { background: rgb(0 0 0 / 35%); }
+.reflection-dialog header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.reflection-dialog header h3 { font-size: 20px; font-weight: 600; }
+.reflection-dialog header button { display: grid; place-items: center; width: 40px; height: 40px; padding: 0; border: 0; background: transparent; color: #303030; }
+.reflection-dialog header button:focus-visible { outline: 2px solid #679d86; outline-offset: 2px; }
+.reflection-summary dl { display: grid; gap: 12px; margin: 16px 0; }
+.reflection-summary dt { font-weight: 600; }
+.reflection-summary dd { white-space: pre-wrap; overflow-wrap: anywhere; }

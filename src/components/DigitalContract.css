@@ -1,9 +1,9 @@
 .digital-contract-entry { width: 100%; padding: 28px; border-radius: 12px; background: white; display: flex; flex-direction: column; align-items: flex-start; gap: 16px; }
-.digital-contract-entry h3 { color: #315e4c; font-family: "Noto Sans TC:Medium", sans-serif; font-size: 24px; }
+.digital-contract-entry h3, .family-schedule-title { color: #315e4c; font-family: "Noto Sans TC:Medium", sans-serif; font-size: 24px; }
 .digital-contract-entry p { color: #64766f; font-size: 15px; line-height: 1.6; }
 .digital-contract-entry button, .digital-contract-dialog button { border: 1px solid #315e4c; border-radius: 10px; padding: 10px 16px; color: #315e4c; cursor: pointer; background: white; }
 .digital-contract-entry .contract-primary, .digital-contract-dialog .contract-primary { background: #315e4c; color: white; }
-.digital-contract-dialog { position: fixed; inset: 0; margin: auto; width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 28px; border: 0; border-radius: 24px; background: #f8f8f2; color: #253e38; overflow-y: auto; }
+.digital-contract-dialog { position: fixed; inset: 0; margin: auto; width: min(960px, calc(100vw - 32px)); max-width: none; max-height: calc(100dvh - 32px); padding: 28px; border: 0; border-radius: 24px; background: #f8f8f2; color: #253e38; overflow-y: auto; scrollbar-gutter: stable; }
 .digital-contract-dialog::backdrop { background: rgb(0 0 0 / 35%); }
 .contract-dialog-header { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 24px; }
 .contract-title-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; min-width: 0; }

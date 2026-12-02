@@ -35,7 +35,7 @@ export function FamilyDetailsFields({ draft, update }: { draft: FamilyDetails; u
       </div>
       <label htmlFor="family-detail-date">成家日期</label>
       <div className="family-detail-row">
-        <input id="family-detail-date" type="date" required value={dateValue} onChange={event => {
+        <DateField id="family-detail-date" type="date" required value={dateValue} onChange={event => {
           const [year = "", month = "", day = ""] = event.target.value.split("-");
           update("year", year);
           update("month", month ? String(Number(month)) : "");
@@ -100,3 +100,4 @@ export default function FamilyDetailsDialog({ details, editable, actor, onSave, 
     {historyOpen && <FamilyHistoryDialog familyName={details.name} records={details.records} onClose={() => setHistoryOpen(false)}/>}
   </>;
 }
+import DateField from ".//DateField";
