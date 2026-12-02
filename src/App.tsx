@@ -562,8 +562,9 @@ export default function App() {
         <AvatarMenu
           selectedMember={activeMember}
           onSelectMember={member => {
+            setAvatarMenuOpen(false);
+            if (member.id === activeMember.id) return;
             if (member.name === "王媽") {
-              setAvatarMenuOpen(false);
               setPendingMember(member);
             } else switchMember(member);
           }}

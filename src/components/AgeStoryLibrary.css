@@ -25,6 +25,7 @@
 .story-filters[hidden] { display:none; }
 .story-filter-toggle { display:grid; place-items:center; flex-shrink:0; width:40px; height:40px; border:1px solid #d6ded3; border-radius:8px; color:#315e4c; cursor:pointer; }
 .story-filter-toggle:hover { background:#e8f0eb; }
+.story-filter-toggle.story-tags-toggle { display:inline-flex; align-items:center; gap:6px; width:auto; padding-inline:10px; font-size:14px; }
 .story-filter-toggle[aria-expanded=true] { background:#315e4c; color:white; border-color:#315e4c; }
 .story-filters > div { gap:8px; }
 .story-filters > div > span { flex:0 0 80px; width:80px; font-size:14px; }
@@ -42,6 +43,14 @@
 .story-book-tags { display:flex; flex-wrap:wrap; align-items:center; gap:6px; margin-top:8px; }
 .story-book-tags > span { padding:3px 8px; border-radius:6px; background:#edf3ee; color:#315e4c; font-size:12px; line-height:1.6; white-space:nowrap; }
 .story-book:hover .story-book-title { text-decoration:underline; text-underline-offset:3px; }
+.story-delete-toggle { display:inline-flex; align-items:center; flex-shrink:0; gap:4px; padding:8px 10px; color:#ae3434; border:1px solid currentColor; border-radius:8px; }
+.story-delete-toggle[aria-pressed=true] { background:#fce9e7; }
+.story-book[aria-pressed] .story-cover::after { content:""; position:absolute; top:8px; right:8px; width:22px; height:22px; border:1px solid #ae3434; border-radius:50%; background:white; }
+.story-book[aria-pressed=true] .story-cover { outline:2px solid #ae3434; }
+.story-book[aria-pressed=true] .story-cover::after { content:"✓"; display:grid; place-items:center; background:#ae3434; color:white; }
+.story-delete-actions { position:absolute; align-self:center; bottom:8px; display:flex; gap:8px; padding:6px; background:white; border-radius:12px; box-shadow:0 2px 12px #253e3833; }
+.story-delete-actions button { padding:7px 16px; border-radius:8px; border:1px solid #cdd9d1; white-space:nowrap; }
+.story-delete-actions button:first-child { background:#ae3434; border-color:#ae3434; color:white; }
 .story-pagination { display:flex; justify-content:space-between; align-items:center; padding-top:16px; border-top:1px solid #e2e8e2; color:#315e4c; font-size:14px; flex-shrink:0; gap:12px; }
 .story-pagination button, .story-back { padding:8px 12px; border:1px solid #d6ded3; border-radius:8px; font-size:14px; cursor:pointer; }
 .story-pagination button:disabled { opacity:.4; cursor:default; }

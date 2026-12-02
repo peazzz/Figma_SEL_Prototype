@@ -1,4 +1,5 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
+import { demoAdmin, SessionMemberContext } from "./HeaderAvatar";
 import { useSelActivity } from "./WeeklySel";
 import { createPortal } from "react-dom";
 import { useCategoryFilter } from "../useCategoryFilter";
@@ -12,8 +13,8 @@ import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
 
 // Interleave the three formats and age groups across the initial bookshelf.
-const stories = [...ageStories].sort((a, b) => {
-  const score = (story: AgeStory) => storyKinds.indexOf(story.kind) * 32 + storyAges.indexOf(story.age) * 8 + storyThemes.indexOf(story.theme);
+let stories: AgeStory[] = [...ageStories].sort((a, b) => {
+  const score = (story: AgeStory) => storyKinds.indexOf(story.kinds[0]) * 32 + storyAges.indexOf(story.ages[0]) * 8 + storyThemes.indexOf(story.themes[0]);
   return (score(a) * 37 % 97) - (score(b) * 37 % 97);
 });
 
@@ -32,7 +33,7 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
     function flush() {
       if (since !== null && selected) {
         const seconds = (Date.now() - since) / 1000;
-        if (seconds > 0) recordActivity(selected.theme, selected.title, seconds);
+        if (seconds > 0) recordActivity(selected.themes[0], selected.title, seconds);
       }
       since = document.hidden ? null : Date.now();
     }
@@ -42,10 +43,16 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
     return () => { clearInterval(timer); document.removeEventListener("visibilitychange", flush); window.removeEventListener("pagehide", flush); flush(); };
   }, [selected]);
   const [editing, setEditing] = useState(false);
+  const isAdmin = useContext(SessionMemberContext).id === demoAdmin.id;
+  const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
+  const deleting = isAdmin && deleteIds !== null;
   const kinds = useCategoryFilter(storyKinds);
   const ages = useCategoryFilter(storyAges);
   const themes = useCategoryFilter(storyThemes);
-  const filtered = stories.filter(story => kinds.matches(story.kind) && ages.matches(story.age) && themes.matches(story.theme) && `${story.title} ${story.kind} ${story.age} ${story.theme}`.includes(query.trim()));
+  const filtered = stories.filter(story => (kinds.isSelected("全部") || story.kinds.some(kinds.matches))
+    && (ages.isSelected("全部") || story.ages.some(ages.matches))
+    && (themes.isSelected("全部") || story.themes.some(themes.matches))
+    && [story.title, ...story.kinds, ...story.ages, ...story.themes].join(" ").includes(query.trim()));
   useEffect(() => {
     const dialog = ref.current!;
     const overflow = document.body.style.overflow;
@@ -67,29 +74,46 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
       <button type="button" className="story-filter-toggle" title={filtersOpen ? "收合篩選" : "展開篩選"} aria-label={filtersOpen ? "收合故事篩選" : "展開故事篩選"} aria-expanded={filtersOpen} aria-controls="story-library-filters" onClick={() => setFiltersOpen(value => !value)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
       </button>
-      <AdminEditButton add onClick={() => setEditing(true)} />
+      <AdminEditButton add onClick={() => { setDeleteIds(null); setEditing(true); }} />
+      {isAdmin && <button type="button" className="story-delete-toggle" aria-pressed={deleting}
+        onClick={() => setDeleteIds(deleting ? null : [])}>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg>刪除
+      </button>}
     </div>}
     <div className="story-results-area">
       {!selected && <div id="story-library-filters" className="toolkit-filters story-filters" hidden={!filtersOpen}>{filters("故事類型", storyKinds, kinds)}{filters("年齡", storyAges, ages)}{filters("品格主題", storyThemes, themes)}</div>}
-      <div ref={bodyRef} className="story-library-body">
+      <div ref={bodyRef} className="story-library-body" style={deleting && deleteIds.length ? { paddingBottom: 80 } : undefined}>
         {selected ? <StorySpread key={selected.id} story={selected} /> : <>
-          <div className="story-bookshelf">{filtered.map(story => <button type="button" className="story-book" key={story.id} aria-label={`閱讀${story.title}，${story.age}，${story.kind}，${story.theme}`} onClick={() => {
+          <div className="story-bookshelf">{filtered.map(story => <button type="button" className="story-book" key={story.id} aria-pressed={deleting ? deleteIds.includes(story.id) : undefined} aria-label={`${deleting ? "選取刪除" : "閱讀"}${[story.title, ...story.ages, ...story.kinds, ...story.themes].join("，")}`} onClick={() => {
+            if (deleting) {
+              setDeleteIds(ids => ids?.includes(story.id) ? ids.filter(id => id !== story.id) : [...(ids ?? []), story.id]);
+              return;
+            }
             listScrollTop.current = bodyRef.current?.scrollTop ?? 0;
-            recordActivity(story.theme, story.title);
+            recordActivity(story.themes[0], story.title);
             setSelected(story);
           }}>
-            <span className="story-cover" style={{ backgroundColor: story.color }}><span className="story-cover-kind">{story.kind}</span><span className="story-cover-symbol" aria-hidden="true">{story.symbol}</span><strong>{story.title}</strong><span className="story-cover-footer">親子共讀 · 原創範本</span></span>
+            <span className="story-cover" style={{ backgroundColor: story.color }}><span className="story-cover-kind">{story.kinds[0]}</span><span className="story-cover-symbol" aria-hidden="true">{story.symbol}</span><strong>{story.title}</strong><span className="story-cover-footer">親子共讀 · 原創範本</span></span>
             <strong className="story-book-title">{story.title}</strong>
-            <span className="story-book-tags"><span>{story.kind}</span><span>{story.age}</span><span>{story.theme}</span></span>
+            <span className="story-book-tags">{[...story.kinds, ...story.ages, ...story.themes].map(tag => <span key={tag}>{tag}</span>)}</span>
           </button>)}</div>
           {filtered.length === 0 && <div className="toolkit-empty"><p>沒有符合條件的故事</p><p>試試其他分類，或清除搜尋文字。</p></div>}
         </>}
       </div>
+      {deleting && deleteIds.length > 0 && <div className="story-delete-actions" role="group" aria-label="批次刪除書籍">
+        <button type="button" onClick={() => {
+          stories = stories.filter(story => !deleteIds.includes(story.id));
+          setDeleteIds(null);
+        }}>刪除（{deleteIds.length}）</button>
+        <button type="button" onClick={() => setDeleteIds(null)}>取消</button>
+      </div>}
     </div>
     {editing && <StoryEditor fields={{ 故事類型: storyKinds, 年齡: storyAges, 品格主題: storyThemes }} onClose={() => setEditing(false)} onCreate={(story, data) => {
-      const theme = storyThemes[Number(data.get("品格主題"))];
-      const { color, symbol } = ageStories.find(item => item.theme === theme)!;
-      stories.unshift({ ...story, kind: storyKinds[Number(data.get("故事類型"))], age: storyAges[Number(data.get("年齡"))], theme, color, symbol, activity: "", minutes: 0 });
+      const selectedKinds = storyKinds.filter(value => data.getAll("故事類型").includes(value));
+      const selectedAges = storyAges.filter(value => data.getAll("年齡").includes(value));
+      const selectedThemes = storyThemes.filter(value => data.getAll("品格主題").includes(value));
+      const { color, symbol } = ageStories.find(item => item.themes.includes(selectedThemes[0])) ?? { color: "#e3eae4", symbol: "書" };
+      stories.unshift({ ...story, kinds: selectedKinds, ages: selectedAges, themes: selectedThemes, color, symbol, activity: "", minutes: 0 });
       setQuery(""); kinds.toggle("全部"); ages.toggle("全部"); themes.toggle("全部");
       setEditing(false); bodyRef.current?.scrollTo(0, 0);
     }} />}
