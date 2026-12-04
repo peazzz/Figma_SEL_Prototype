@@ -1,18 +1,19 @@
-import { useEffect, useRef, useState } from "react";
+import { useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useCategoryFilter } from "../useCategoryFilter";
 import { personKinds, personRegions, roleModelStories, type RoleModelStory } from "../data/roleModelStories";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
 import StorySpread from "./StorySpread";
 import StoryEditor from "./StoryEditor";
-import AdminEditButton from "./AdminEditButton";
+import { demoAdmin, SessionMemberContext } from "./HeaderAvatar";
+import AdminEditButton, { AdminDeleteButton } from "./AdminEditButton";
 import StoryFilterLabel from "./StoryFilterLabel";
 import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
 import "./RoleModelStoryLibrary.css";
 
 
-const libraryStories = [...roleModelStories];
+let libraryStories = [...roleModelStories];
 function RoleModelDialog({ onClose }: { onClose: () => void }) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const listScrollTop = useRef(0);
@@ -22,11 +23,14 @@ function RoleModelDialog({ onClose }: { onClose: () => void }) {
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selected, setSelected] = useState<RoleModelStory | null>(null);
   const [editing, setEditing] = useState(false);
+  const isAdmin = useContext(SessionMemberContext).id === demoAdmin.id;
+  const [deleteIds, setDeleteIds] = useState<string[] | null>(null);
+  const deleting = isAdmin && deleteIds !== null;
   const regions = useCategoryFilter(personRegions);
   const kinds = useCategoryFilter(personKinds);
   const filtered = libraryStories.filter(story =>
-    regions.matches(story.region) && kinds.matches(story.kind) &&
-    `${story.person} ${story.title} ${story.region} ${story.kind}`.includes(query.trim()));
+    (regions.isSelected("全部") || story.regions.some(regions.matches)) && (kinds.isSelected("全部") || story.kinds.some(kinds.matches)) &&
+    `${story.person} ${story.title} ${story.regions.join("、")} ${story.kinds.join("、")}`.includes(query.trim()));
 
   useEffect(() => {
     const dialog = dialogRef.current!;
@@ -57,29 +61,41 @@ function RoleModelDialog({ onClose }: { onClose: () => void }) {
       <button type="button" className="story-filter-toggle" title={filtersOpen ? "收合篩選" : "展開篩選"} aria-label={filtersOpen ? "收合人物篩選" : "展開人物篩選"} aria-expanded={filtersOpen} aria-controls="role-model-filters" onClick={() => setFiltersOpen(value => !value)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
       </button>
-      <AdminEditButton add onClick={() => setEditing(true)} />
+      <AdminEditButton add onClick={() => { setDeleteIds(null); setEditing(true); }} />
+      <AdminDeleteButton pressed={deleting} onClick={() => setDeleteIds(deleting ? null : [])} />
     </div>}
     <div className="story-results-area">
       {!selected && <div id="role-model-filters" className="toolkit-filters story-filters" hidden={!filtersOpen}>{filters("人物地域", personRegions, regions)}{filters("人物類型", personKinds, kinds)}</div>}
-      <div ref={bodyRef} className="story-library-body">
+      <div ref={bodyRef} className="story-library-body" style={deleting && deleteIds.length ? { paddingBottom: 80 } : undefined}>
         {selected ? <StorySpread key={selected.id} story={selected} /> : <>
-          <div className="role-model-grid">{filtered.map(story => <button type="button" className="role-model-card" key={story.id} aria-label={`閱讀${story.person}：${story.title}，${story.region}，${story.kind}`} onClick={() => {
+          <div className="role-model-grid">{filtered.map(story => <button type="button" className="role-model-card" key={story.id} aria-pressed={deleting ? deleteIds.includes(story.id) : undefined} aria-label={`${deleting ? "選取刪除" : "閱讀"}${story.person}：${story.title}，${story.regions.join("、")}，${story.kinds.join("、")}`} onClick={() => {
+            if (deleting) {
+              setDeleteIds(ids => ids?.includes(story.id) ? ids.filter(id => id !== story.id) : [...(ids ?? []), story.id]);
+              return;
+            }
             listScrollTop.current = bodyRef.current?.scrollTop ?? 0;
             setSelected(story);
           }}>
-            <img className="role-model-portrait" src={`${import.meta.env.BASE_URL}assets/775c3.png`} alt="" />
+            <img className="role-model-portrait" src={story.portrait || `${import.meta.env.BASE_URL}assets/default-person-portrait.svg`} alt="" />
             <span className="role-model-caption">
               <strong className="role-model-name">{story.person}</strong>
               <span className="role-model-story-title">{story.title}</span>
             </span>
-            <span className="story-book-tags role-model-tags"><span>{story.region}</span><span>{story.kind}</span></span>
+            <span className="story-book-tags role-model-tags">{[...story.regions, ...story.kinds].map(tag => <span key={tag}>{tag}</span>)}</span>
           </button>)}</div>
           {filtered.length === 0 && <div className="toolkit-empty" role="status"><p>沒有符合條件的人物故事</p><p>試試其他分類，或清除搜尋文字。</p></div>}
         </>}
       </div>
+      {deleting && deleteIds.length > 0 && <div className="story-delete-actions" role="group" aria-label="批次刪除書籍">
+        <button type="button" onClick={() => {
+          libraryStories = libraryStories.filter(story => !deleteIds.includes(story.id));
+          setDeleteIds(null);
+        }}>刪除（{deleteIds.length}）</button>
+        <button type="button" onClick={() => setDeleteIds(null)}>取消</button>
+      </div>}
     </div>
     {editing && <StoryEditor person fields={{ 人物地域: personRegions, 人物類型: personKinds }} onClose={() => setEditing(false)} onCreate={(story, data) => {
-      libraryStories.unshift({ ...story, person: String(data.get("person")).trim(), region: personRegions[Number(data.get("人物地域"))], kind: personKinds[Number(data.get("人物類型"))], color: "#dce6d5", symbol: "人", activity: "" });
+      libraryStories.unshift({ ...story, person: String(data.get("person")).trim(), portrait: String(data.get("portrait") || ""), regions: personRegions.filter(tag => data.getAll("人物地域").includes(tag)), kinds: personKinds.filter(tag => data.getAll("人物類型").includes(tag)), color: "#dce6d5", symbol: "人", activity: "" });
       setQuery(""); regions.toggle("全部"); kinds.toggle("全部");
       setEditing(false); bodyRef.current?.scrollTo(0, 0);
     }} />}

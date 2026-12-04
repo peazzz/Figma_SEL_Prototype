@@ -4,6 +4,10 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import App from "./App";
 import "./index.css";
+import { installScrollbars } from "./scrollbars";
+
+const removeScrollbars = installScrollbars();
+if (import.meta.hot) import.meta.hot.dispose(removeScrollbars);
 
 // Each page load starts a fresh, signed-in demonstration account.
 try {

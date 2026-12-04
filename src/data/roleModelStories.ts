@@ -5,8 +5,9 @@ type RoleModelStory = {
   id: string;
   person: string;
   title: string;
-  region: typeof personRegions[number];
-  kind: typeof personKinds[number];
+  regions: (typeof personRegions[number])[];
+  portrait?: string;
+  kinds: (typeof personKinds[number])[];
   color: string;
   symbol: string;
   paragraphs: string[];
@@ -19,7 +20,7 @@ type RoleModelStory = {
 export const roleModelStories: RoleModelStory[] = [
   {
     id: "jane-addams", person: "珍・亞當斯", title: "讓社區成為彼此的依靠",
-    region: "國際人物", kind: "社區工作者", color: "#dce6d5", symbol: "伴",
+    regions: ["國際人物"], kinds: ["社區工作者"], color: "#dce6d5", symbol: "伴",
     paragraphs: [
       "珍・亞當斯在芝加哥創辦赫爾之家，為社區居民及移民提供教育與社會服務。她關心的，是人們在日常生活中需要哪些支持。",
       "一個社區裡，每個人的語言、經驗和需要可能不同。一起學習、交流與獲得協助的空間，可以讓原本不熟悉的鄰居有機會認識彼此。",
@@ -31,7 +32,7 @@ export const roleModelStories: RoleModelStory[] = [
   },
   {
     id: "tai-tzu-ying", person: "戴資穎", title: "比獎牌更長的練習",
-    region: "臺灣在地人物", kind: "運動員", color: "#eedfc9", symbol: "毅",
+    regions: ["臺灣在地人物"], kinds: ["運動員"], color: "#eedfc9", symbol: "毅",
     paragraphs: [
       "羽球選手戴資穎在東京奧運獲得女子單打銀牌。觀眾看到的是比賽結果，而認識運動，也可以從每一次揮拍、移動與練習開始。",
       "練習一項技能時，我們不一定每次都成功。記下還不熟悉的地方、請人協助，並安排合適的休息，是每個學習者都可以嘗試的方法。",
@@ -43,7 +44,7 @@ export const roleModelStories: RoleModelStory[] = [
   },
   {
     id: "marie-curie", person: "瑪麗・居禮", title: "從好奇開始的探索",
-    region: "國際人物", kind: "科學家", color: "#d6e6eb", symbol: "探",
+    regions: ["國際人物"], kinds: ["科學家"], color: "#d6e6eb", symbol: "探",
     paragraphs: [
       "瑪麗・居禮研究放射現象，曾獲得諾貝爾物理學獎與化學獎。她的研究讓人們對物質有了更多認識。",
       "認識科學家的工作，可以從提問、觀察與記錄開始。同一個問題，可能需要不同的實驗與許多人的合作，才逐漸找到更清楚的解釋。",
@@ -55,7 +56,7 @@ export const roleModelStories: RoleModelStory[] = [
   },
   {
     id: "chen-cheng-po", person: "陳澄波", title: "把家鄉畫進故事裡",
-    region: "臺灣在地人物", kind: "藝術家", color: "#eed6df", symbol: "畫",
+    regions: ["臺灣在地人物"], kinds: ["藝術家"], color: "#eed6df", symbol: "畫",
     paragraphs: [
       "畫家陳澄波曾以嘉義的街道與風景作為創作題材。他的畫作留下了家鄉不同角度的樣貌，也讓後來的人有機會透過畫面認識當時的環境。",
       "每天走過的街角，看起來也許很平常。換個角度停下來看，房子的顏色、樹的影子與遠方的山，都可能成為創作的起點。",
@@ -67,7 +68,7 @@ export const roleModelStories: RoleModelStory[] = [
   },
   {
     id: "chen-shu-chu", person: "陳樹菊", title: "把日常變成幫助",
-    region: "臺灣在地人物", kind: "公益行動者", color: "#e3dccf", symbol: "善",
+    regions: ["臺灣在地人物"], kinds: ["公益行動者"], color: "#e3dccf", symbol: "善",
     paragraphs: [
       "臺東菜販陳樹菊長期投入公益。她獲得麥格塞塞獎後，將獎金捐給馬偕醫院臺東分院，支持在地醫療。",
       "認識她的行動，讓我們有機會討論：生活裡有哪些需要幫助的人？公益可以是捐款，也可以是分享時間、參與志工或照顧共同使用的空間。",

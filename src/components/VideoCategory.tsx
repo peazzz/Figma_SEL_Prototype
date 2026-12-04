@@ -1,6 +1,8 @@
-import { useEffect, useId, useRef, useState } from "react";
+import { useContext, useEffect, useId, useRef, useState } from "react";
+import { demoAdmin, SessionMemberContext } from "./HeaderAvatar";
 import { useCategoryFilter } from "../useCategoryFilter";
-import AdminEditButton from "./AdminEditButton";
+import { VideoEditor, VideoTimeline, timeLabel, type Tracks } from "./VideoTimeline";
+import AdminEditButton, { AdminDeleteButton } from "./AdminEditButton";
 import { createPortal } from "react-dom";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
 import "./EmotionToolkits.css";
@@ -40,24 +42,58 @@ function rotationWeek() {
   return Math.floor((Date.now() - rotationStart) / weekMs);
 }
 
-function VideoGrid({ items }: { items: readonly (readonly [string, string, string])[] }) {
+const versions = ["導讀版", "共看版", "無聲文字版", "繪圖版"] as const;
+const editorVersions = [...versions, "列印版"];
+type Video = readonly [string, string, string];
+const additions: { category: keyof typeof videos; video: Video; tracks: Tracks }[] = [];
+// Demo entries include a full four-version example in each library.
+const versionTags = new Map<string, readonly string[]>(Object.values(videos).flatMap(group =>
+  group.map(([title], i) => [title, i % 3 === 0 ? versions : versions.slice(i % 3 - 1, i % 3 + 1)] as const)));
+
+function VideoDetail({ video, close }: { video: Video; close: () => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const tags = versionTags.get(video[0])!;
+  const [version, setVersion] = useState(tags[0]);
+  const track = additions.find(item => item.video === video)?.tracks[version];
+  useEffect(() => { const dialog = ref.current!; dialog.showModal(); return () => dialog.close(); }, []);
+  return createPortal(<dialog ref={ref} className="toolkit-dialog story-library-dialog" aria-label={video[0]} onCancel={close} onClick={e => closeDialogOnBackdrop(e, close)}>
+    <header className="toolkit-dialog-header story-library-header"><h2>{video[0]}</h2><button type="button" aria-label="關閉影片" onClick={close}>✕</button></header>
+    <div className="video-detail-viewport">
+    <div className="story-library-body video-detail-scroll overscroll-contain">
+      {track ? <VideoTimeline key={version} track={track} /> : <div className="grid aspect-video place-items-center bg-[#ffe6e6] text-[#315e4c]">{version} · YouTube 影片預覽</div>}
+      <div className="toolkit-filters mt-3"><div role="group" aria-label="播放版本">{tags.map(tag => <button type="button" key={tag} aria-pressed={tag === version} onClick={() => setVersion(tag)}>{tag}</button>)}</div></div>
+      {!track && <p className="border-t border-[#d6ded3] pt-2">遇到「{video[0]}」這個情境，你會怎麼回應？</p>}
+    </div>
+    </div>
+  </dialog>, document.body);
+}
+
+const removedVideos = new Set<Video>();
+
+function VideoGrid({ items, onSelect, selection }: { items: readonly Video[]; onSelect: (video: Video) => void; selection?: Video[] }) {
   return <div className="grid w-full grid-cols-2 gap-3 sm:gap-4">
-    {items.map(([title, caption, duration]) => (
-      <article key={title} className="min-w-0 rounded-xl border border-[#d6ded3] bg-white p-3 sm:p-4">
+    {items.map(video => {
+      const [title, caption, duration] = video;
+      return <button type="button" key={title} aria-pressed={selection?.includes(video)} onClick={() => onSelect(video)} className="video-card relative min-w-0 rounded-xl border border-[#d6ded3] bg-white p-3 text-left sm:p-4">
         <div className="relative aspect-video rounded-lg bg-[#e6eff3]">
           <span className="absolute right-2 bottom-2 rounded bg-[#526b60] px-2 text-xs leading-5 text-white">{duration}</span>
         </div>
         <h3 className="mt-2 font-medium text-[#253e38]">{title}</h3>
         <p className="mt-1 text-sm text-[#526b60]">{caption}</p>
-      </article>
-    ))}
+        <span className="story-book-tags">{versionTags.get(title)?.map(tag => <span key={tag}>{tag}</span>)}</span>
+      </button>;
+    })}
   </div>;
 }
 
 export default function VideoCategory({ category }: { category: keyof typeof videos }) {
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
-  const items = videos[category];
+  const items = [...additions.filter(item => item.category === category).map(item => item.video), ...videos[category]].filter(video => !removedVideos.has(video));
+  const [editing, setEditing] = useState(false);
+  const isAdmin = useContext(SessionMemberContext).id === demoAdmin.id;
+  const [pending, setPending] = useState<Video[] | null>(null);
+  const selection = isAdmin ? pending : null;
   const [week, setWeek] = useState(rotationWeek);
   const todayTheme = abilities[((week % abilities.length) + abilities.length) % abilities.length];
   const byAbility = category === "SEL情境短片";
@@ -74,10 +110,12 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
   const [query, setQuery] = useState("");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const filtersId = useId();
+  const versionFilter = useCategoryFilter(editorVersions);
+  const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const keyword = query.trim();
   const results = items.filter(([title, caption, duration]) => {
     const length = Number(duration.split(":")[0]) < 4 ? "未滿 4 分鐘" : "4 分鐘以上";
-    return filter.matches(byAbility ? caption : length) && (title.includes(keyword) || caption.includes(keyword));
+    return filter.matches(byAbility ? caption : length) && versionTags.get(title)!.some(versionFilter.matches) && (title.includes(keyword) || caption.includes(keyword));
   });
   const previousOverflow = useRef<string | null>(null);
   function unlockScroll() {
@@ -88,6 +126,7 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
   }
   useEffect(() => unlockScroll, []);
   function open() {
+    setPending(null);
     setFiltersOpen(false);
     ref.current?.showModal();
     previousOverflow.current = document.body.style.overflow;
@@ -95,7 +134,7 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
   }
   return <div className="flex w-full flex-col items-end gap-3">
     {byAbility && <p className="self-start text-[#315e4c]">本週主題：{todayTheme}</p>}
-    <VideoGrid items={(byAbility ? items.filter(video => video[1] === todayTheme) : items).slice(0, 2)} />
+    <VideoGrid onSelect={setSelectedVideo} items={(byAbility ? items.filter(video => video[1] === todayTheme) : items).slice(0, 2)} />
     <button type="button" className="cursor-pointer rounded-lg border border-[#315e4c] px-4 py-2 text-sm text-[#315e4c]" aria-haspopup="dialog" aria-label={`查看全部${category}`} onClick={open}>查看全部</button>
     {createPortal(<dialog ref={ref} className="toolkit-dialog story-library-dialog" aria-labelledby={titleId} onClose={unlockScroll}
       onClick={event => closeDialogOnBackdrop(event, () => ref.current?.close())}>
@@ -110,7 +149,8 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
           <button type="button" className="story-filter-toggle" aria-label={(filtersOpen ? "收合" : "展開") + filterLabel + "篩選"} aria-expanded={filtersOpen} aria-controls={filtersId} onClick={() => setFiltersOpen(value => !value)}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
           </button>
-          <AdminEditButton />
+          <AdminEditButton add onClick={() => { setPending(null); setEditing(true); }} />
+          <AdminDeleteButton pressed={selection !== null} onClick={() => setPending(selection ? null : [])} />
         </div>
         <div className="story-results-area">
           <div id={filtersId} className="toolkit-filters story-filters" hidden={!filtersOpen}>
@@ -119,11 +159,28 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
               <span>{filterLabel}：</span>
               {["全部", ...options].map(option => <button type="button" key={option} aria-pressed={filter.isSelected(option)} onClick={() => filter.toggle(option)}>{option}</button>)}
             </div>
+            <div role="group" aria-label="影片版本"><span>影片版本：</span>{["全部", ...editorVersions].map(tag => <button type="button" key={tag} aria-pressed={versionFilter.isSelected(tag)} onClick={() => versionFilter.toggle(tag)}>{tag}</button>)}</div>
           </div>
-          <div className="story-library-body">
-            {results.length ? <VideoGrid items={results} /> : <p role="status" className="toolkit-empty">沒有符合條件的影片，請更換關鍵字或調整篩選。</p>}
+          <div className="story-library-body" style={selection?.length ? { paddingBottom: 80 } : undefined}>
+            {results.length ? <VideoGrid selection={selection ?? undefined} onSelect={video => {
+              if (selection === null) setSelectedVideo(video);
+              else setPending(selection.includes(video) ? selection.filter(item => item !== video) : [...selection, video]);
+            }} items={results} /> : <p role="status" className="toolkit-empty">沒有符合條件的影片，請更換關鍵字或調整篩選。</p>}
           </div>
+          {!!selection?.length && <div className="story-delete-actions" role="group" aria-label="批次刪除影片">
+            <button type="button" onClick={() => { selection.forEach(video => removedVideos.add(video)); setPending(null); }}>刪除（{selection.length}）</button>
+            <button type="button" onClick={() => setPending(null)}>取消</button>
+          </div>}
         </div>
+      {isAdmin && editing && <VideoEditor versions={editorVersions} close={() => setEditing(false)} save={(title, tracks) => {
+        if (versionTags.has(title)) return false;
+        const video: Video = [title, byAbility ? todayTheme : category, timeLabel(Object.values(tracks)[0].duration)];
+        additions.unshift({ category, video, tracks });
+        versionTags.set(title, Object.keys(tracks));
+        setQuery(""); filter.toggle("全部"); versionFilter.toggle("全部"); setFiltersOpen(false); setEditing(false);
+        return true;
+      }} />}
     </dialog>, document.body)}
+    {selectedVideo && <VideoDetail video={selectedVideo} close={() => setSelectedVideo(null)} />}
   </div>;
 }

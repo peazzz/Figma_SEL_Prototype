@@ -1,0 +1,31 @@
+.portrait-zoom {
+  appearance: none;
+  min-width: 0;
+  flex: 1;
+  height: 32px;
+  background: transparent;
+  accent-color: #315e4c;
+  --track: linear-gradient(to right, #315e4c var(--zoom-fill), #d6e1da var(--zoom-fill));
+}
+.portrait-zoom::-webkit-slider-runnable-track { height: 5px; border-radius: 5px; background: var(--track); }
+.portrait-zoom::-moz-range-track { height: 5px; border-radius: 5px; background: var(--track); }
+.portrait-zoom::-webkit-slider-thumb {
+  appearance: none;
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  margin-top: -6px;
+  border: 2px solid #315e4c;
+  border-radius: 50%;
+  background: white;
+}
+.portrait-zoom::-moz-range-thumb {
+  box-sizing: border-box;
+  width: 17px;
+  height: 17px;
+  border: 2px solid #315e4c;
+  border-radius: 50%;
+  background: white;
+}
+.portrait-zoom:focus-visible { outline: 2px solid #679d86; outline-offset: 2px; border-radius: 6px; }
+.portrait-zoom:disabled { cursor: default; opacity: .55; }

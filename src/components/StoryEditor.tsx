@@ -1,17 +1,19 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
 import type { StoryQuestion } from "./StoryQuestionList";
+import PortraitDialog, { type Portrait } from "./PortraitDialog";
 
 type Source = { id: string; title: string; paragraphs: readonly string[]; prompts: readonly string[] };
 type Page = { text: string } | { image: string; name: string; aspectRatio: number };
 type Edition = { title: string; pages: Page[]; spreadPrompts: StoryQuestion[][] };
 const editions = new Map<string, Edition>();
+const titleFieldClass = "h-10 min-w-0 flex-1 rounded border px-2 text-xl font-bold text-[#315e4c]";
 
 export function storyEdition(story: Source): Edition {
   return editions.get(story.id) ?? { title: story.title, pages: story.paragraphs.map(text => ({ text })), spreadPrompts: [story.prompts.map(text => ({ text, format: "bullets" }))] };
 }
 
-async function readImage(file: File): Promise<Page> {
+async function readImage(file: File) {
   if (!["image/jpeg", "image/png"].includes(file.type)) throw new Error("format");
   const url = await new Promise<string>((resolve, reject) => {
     const reader = new FileReader();
@@ -33,6 +35,8 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const fileInput = useRef<HTMLInputElement>(null);
+  const [portrait, setPortrait] = useState<Portrait | null>(null);
+  const [portraitOpen, setPortraitOpen] = useState(false);
   const [tagsOpen, setTagsOpen] = useState(false);
   const tagsId = useId();
   const [tags, setTags] = useState<Record<string, string[]>>(() =>
@@ -80,19 +84,28 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
     editions.set(id, { ...draft, title, spreadPrompts });
     onCreate({ id, title, paragraphs: [], prompts: spreadPrompts.flat().map(q => q.text) }, new FormData(event.currentTarget));
   }}>
+    {person && <div className="flex items-center gap-2">
+      <input name="person" aria-label="人物姓名" placeholder="人物姓名" required pattern=".*\S.*" className={titleFieldClass} />
+      <input type="hidden" name="portrait" value={portrait?.preview ?? ""} />
+      <button type="button" aria-haspopup="dialog" onClick={() => setPortraitOpen(true)} className="story-filter-toggle story-tags-toggle">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden="true">
+            <rect x="2.5" y="2.5" width="19" height="19" rx="3" /><circle cx="12" cy="9" r="3" /><path d="M6.5 19v-1a5.5 4.5 0 0 1 11 0v1z" />
+          </svg>
+        {portrait ? "更換頭像" : "上傳頭像"}
+      </button>
+      {portraitOpen && <PortraitDialog value={portrait} onClose={() => setPortraitOpen(false)}
+        onApply={next => { setPortrait(next); setPortraitOpen(false); }} />}
+    </div>}
     <div className="relative">
     <div className="flex items-stretch gap-2">
-      <input className="min-w-0 flex-1 rounded border px-2 text-xl font-bold text-[#315e4c]" aria-label="故事標題" placeholder="故事標題" required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} />
-      {!person && <button type="button" className="story-filter-toggle story-tags-toggle" aria-expanded={tagsOpen} aria-controls={tagsId} onClick={() => setTagsOpen(open => !open)}>
+      <input className={titleFieldClass} aria-label="故事標題" placeholder="故事標題" required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} />
+      <button type="button" className="story-filter-toggle story-tags-toggle" aria-expanded={tagsOpen} aria-controls={tagsId} onClick={() => setTagsOpen(open => !open)}>
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
         標籤設定
-      </button>}
+      </button>
     </div>
     <input hidden ref={fileInput} type="file" multiple accept=".jpg,.jpeg,.png" onChange={e => { void append(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
-    {person ? <div className="mt-3 flex flex-wrap gap-3"><label>人物姓名 <input name="person" required className="rounded border px-2" /></label>
-      {Object.entries(fields).map(([label, options]) =>
-        <label key={label}>{label} <select name={label}>{options.map((option, i) => <option key={option} value={i}>{option}</option>)}</select></label>
-      )}</div> : <div id={tagsId} hidden={!tagsOpen} className="absolute inset-x-0 top-full z-10 mt-2 max-h-[45dvh] space-y-3 overflow-y-auto rounded-lg border border-[#cdd9d1] bg-white p-3 shadow-md">
+    <div id={tagsId} hidden={!tagsOpen} className="absolute inset-x-0 top-full z-10 mt-2 max-h-[45dvh] space-y-3 overflow-y-auto rounded-lg border border-[#cdd9d1] bg-white p-3 shadow-md">
         {Object.entries(fields).map(([label, options]) => <fieldset key={label} className="w-full min-w-0">
           <legend className="mb-1 text-sm font-semibold text-[#253e38]">{label}</legend>
           <div className="flex flex-wrap gap-2">{options.map(option => <label key={option} className="cursor-pointer">
@@ -104,9 +117,11 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
             <span className="inline-block rounded-full border border-[#b7c8bd] px-3 py-1 text-sm text-[#50665a] peer-checked:border-[#315e4c] peer-checked:bg-[#315e4c] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">{option}</span>
           </label>)}</div>
         </fieldset>)}
-      </div>}
+      </div>
     </div>
-    <button type="button" disabled={busy} className="rounded-lg bg-[#315e4c] px-3 py-2 text-white" onClick={() => fileInput.current?.click()}>匯入檔案</button>
+    <div className="flex justify-start">
+      <button type="button" disabled={busy} className="rounded-lg bg-[#315e4c] px-3 py-2 text-white" onClick={() => fileInput.current?.click()}>匯入檔案</button>
+    </div>
     <div className="story-spread-pages story-editor-pages">{[0, 1].map(side => {
       const index = spread * 2 + side;
       const page = draft.pages[index];
@@ -135,10 +150,12 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
         <input className="min-w-0 flex-1 rounded border px-2" aria-label={`問題 ${i + 1}`} value={q.text} placeholder="輸入問題" onChange={e => editQuestion(i, { text: e.target.value })} />
         <button type="button" aria-label={`刪除問題 ${i + 1}`} onClick={() => updateQuestions(questions.filter((_, j) => i !== j))}>移除</button>
       </div>)}
-      <button type="button" onClick={() => updateQuestions([...questions, { text: "", format: "none" }])}>＋ 新增問題</button>
     </fieldset>
     {error && <p role="alert" className="text-red-700">{error}</p>}
-    <button type="submit" disabled={busy} className="rounded-lg bg-[#315e4c] px-4 py-2 text-white disabled:opacity-50">{busy ? "圖片載入中…" : "儲存"}</button>
+    <div className="flex items-center justify-between gap-3">
+      <button type="button" onClick={() => updateQuestions([...questions, { text: "", format: "none" }])}>＋ 新增問題</button>
+      <button type="submit" disabled={busy} className="rounded-lg bg-[#315e4c] px-4 py-2 text-white disabled:opacity-50">{busy ? "圖片載入中…" : "儲存"}</button>
+    </div>
   </form>;
 }
 

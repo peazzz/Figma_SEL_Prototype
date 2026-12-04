@@ -7,7 +7,7 @@ import { ageStories, storyAges, storyKinds, storyThemes, type AgeStory } from ".
 import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
 import StorySpread from "./StorySpread";
 import StoryEditor from "./StoryEditor";
-import AdminEditButton from "./AdminEditButton";
+import AdminEditButton, { AdminDeleteButton } from "./AdminEditButton";
 import StoryFilterLabel from "./StoryFilterLabel";
 import "./EmotionToolkits.css";
 import "./AgeStoryLibrary.css";
@@ -75,10 +75,7 @@ function StoryDialog({ onClose }: { onClose: () => void }) {
         <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
       </button>
       <AdminEditButton add onClick={() => { setDeleteIds(null); setEditing(true); }} />
-      {isAdmin && <button type="button" className="story-delete-toggle" aria-pressed={deleting}
-        onClick={() => setDeleteIds(deleting ? null : [])}>
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7" /></svg>刪除
-      </button>}
+      <AdminDeleteButton pressed={deleting} onClick={() => setDeleteIds(deleting ? null : [])} />
     </div>}
     <div className="story-results-area">
       {!selected && <div id="story-library-filters" className="toolkit-filters story-filters" hidden={!filtersOpen}>{filters("故事類型", storyKinds, kinds)}{filters("年齡", storyAges, ages)}{filters("品格主題", storyThemes, themes)}</div>}

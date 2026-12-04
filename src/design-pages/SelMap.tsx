@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
+import { closeDialogOnBackdrop } from "../components/closeDialogOnBackdrop";
 import { useFamilyProfile } from "../FamilyProfile";
 import WeeklySel from "../components/WeeklySel";
 import DateField from "../components/DateField";
@@ -22,7 +24,50 @@ function monthIndex(month: string) {
   return year * 12 + number;
 }
 
+const ethicsPreferenceKey = "sel-map-hide-ethics-notice";
+
+function EthicsNotice({ onDismiss }: { onDismiss: (remember: boolean) => void }) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [remember, setRemember] = useState(false);
+  useEffect(() => {
+    const dialog = ref.current!;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
+
+  return createPortal(<dialog ref={ref} aria-labelledby="sel-ethics-title"
+    className="fixed inset-0 m-auto max-h-[90dvh] w-[min(450px,calc(100%-24px))] overflow-y-auto overscroll-contain rounded-[28px] bg-white p-6 text-[#38483f] backdrop:bg-black/30 sm:p-8"
+    onCancel={event => { event.preventDefault(); onDismiss(remember); }}
+    onClick={event => closeDialogOnBackdrop(event, () => onDismiss(remember))}>
+    <header className="mb-3 flex items-center justify-between border-b border-[#dce4df] pb-5">
+      <h2 id="sel-ethics-title" className="text-[26px] font-bold text-[#315e4c]">倫理聲明</h2>
+      <button type="button" aria-label="關閉倫理聲明" className="grid size-10 place-items-center rounded-lg text-[#66766d] hover:bg-[#f0f4f1]" onClick={() => onDismiss(remember)}>
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" aria-hidden="true"><path d="m5 5 14 14M19 5 5 19" /></svg>
+      </button>
+    </header>
+    <div className="mb-4 rounded-xl bg-[#f7f3e8] p-2.5">
+      <p className="border-l-2 border-[#d89b34] pl-2 leading-relaxed">SEL雷達圖是反思與對話工具，<strong>不是能力鑑定、人格測驗或品格排名。</strong></p>
+    </div>
+    <p className="leading-[1.6]">雷達圖的數值只呈現個人或家庭在特定時間、特定情境下的自我覺察與練習狀態，可能受到壓力、睡眠、家庭事件、年齡發展、文化表達與填答方式影響。因此，不能僅以雷達圖分數判定家長是否善於教養、孩子是否有好品格、家庭是否幸福，或個人是否「具備」某一項SEL能力。真正的SEL與品格能力，仍需在日常生活中透過關係互動、情緒調節、尊重差異、責任承擔、衝突修復與持續行動來實踐。</p>
+    <label className="mt-5 inline-flex cursor-pointer items-center gap-2 text-sm">
+      <input type="checkbox" checked={remember} onChange={event => setRemember(event.target.checked)} className="size-4 accent-[#315e4c]" />
+      不再顯示
+    </label>
+  </dialog>, document.body);
+}
+
 export default function Sel() {
+  const [noticeOpen, setNoticeOpen] = useState(() => {
+    try { return localStorage.getItem(ethicsPreferenceKey) !== "true"; }
+    catch { return true; }
+  });
+  function dismissNotice(remember: boolean) {
+    if (remember) {
+      try { localStorage.setItem(ethicsPreferenceKey, "true"); }
+      catch { /* The current visit can continue without persistent storage. */ }
+    }
+    setNoticeOpen(false);
+  }
   const { selectedFamily } = useFamilyProfile();
   const currentMonth = reportMonthFormat.format(new Date());
   const [selectedMonth, setSelectedMonth] = useState(currentMonth);
@@ -35,7 +80,10 @@ export default function Sel() {
       className="bg-[#f8f8f2] content-stretch flex flex-col items-start relative size-full"
       data-node-id="7:1983"
       data-name="SEL成長地圖"
+      style={noticeOpen ? { visibility: "hidden" } : undefined}
+      inert={noticeOpen}
     >
+      {noticeOpen && <EthicsNotice onDismiss={dismissNotice} />}
       <div
         className="bg-white content-stretch flex gap-[16px] items-center overflow-clip px-[40px] py-[28px] relative shrink-0 w-[1440px]"
         data-node-id="7:1984"
