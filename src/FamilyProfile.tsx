@@ -6,7 +6,9 @@ export const familyProfiles = [
   { name: "王家", adults: ["王1", "王5"], members: ["王2", "王3", "王4", "王6", "王7", "王8", "王9", "王10"], image: "family-choice-wang.png" },
 ];
 export const modes = ["共識版", "活動版"] as const;
+export const phoneFreePeriods = ["用餐時", "睡前30分鐘"] as const;
 const defaultPlan = {
+  phoneFreePeriods: [...phoneFreePeriods],
   mode: "共識版" as typeof modes[number],
   schedules: {
     共識版: { day: "2026-10-29", start: "18:00", end: "19:00", frequency: "每月一次" },

@@ -213,12 +213,12 @@ export default function Component() {
           </a>
         </div>
         <div
-          className="content-stretch flex flex-col gap-[16px] items-start overflow-clip p-[40px] relative self-stretch shrink-0 w-[1176px]"
+          className="topic-sections content-stretch flex flex-col items-start overflow-clip p-[40px] relative self-stretch shrink-0 w-[1176px]"
           data-node-id="7:1379"
           data-name="家庭首頁內容"
         >
           <p
-            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[30px] whitespace-nowrap"
+            className="[word-break:break-word] font-['Noto_Sans_TC:Bold'] font-bold leading-[1.6] relative shrink-0 text-[#253e38] text-[32px] whitespace-nowrap"
             data-node-id="7:1380"
           >
             親子故事與閱讀館
@@ -228,8 +228,8 @@ export default function Component() {
               <img alt="" className="block max-w-none size-full" src={imgVector1} />
             </div>
           </div>
-          <CollapsibleSection label="分齡故事" className="content-stretch flex flex-col gap-[28px] items-start relative shrink-0 w-full" data-node-id="7:1382" data-name="分齡故事">
-            <div className="flex items-center gap-[12px] w-full"><h2 className="font-['Noto_Sans_TC:Bold'] text-[23px] font-bold leading-[1.6] text-[#253e38]">分齡故事</h2><SectionToggle /></div>
+          <CollapsibleSection label="分齡故事" className="content-stretch flex flex-col items-start relative shrink-0 w-full" data-node-id="7:1382" data-name="分齡故事">
+            <div className="flex w-full items-center justify-between"><h2 className="flex-1 font-['Noto_Sans_TC:Bold'] text-[23px] font-bold leading-[1.6] text-[#253e38]">分齡故事</h2><SectionToggle /></div>
             <AgeStoryLibrary />
           </CollapsibleSection>
           <div className="h-0 relative shrink-0 w-[1096px]" data-node-id="7:1458">
@@ -238,7 +238,7 @@ export default function Component() {
             </div>
           </div>
           <CollapsibleSection label="偉人與標竿人物故事"
-            className="content-stretch flex flex-col gap-[28px] items-start relative shrink-0 w-full"
+            className="content-stretch flex flex-col items-start relative shrink-0 w-full"
             data-node-id="7:1459"
             data-name="偉人與標竿人物故事"
           >
@@ -262,12 +262,12 @@ export default function Component() {
             </div>
           </div>
           <CollapsibleSection label="導讀教學"
-            className="grid w-full shrink-0 grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5"
+            className="flex w-full shrink-0 flex-col items-start"
             data-node-id="7:1510"
             data-name="導讀教學"
           >
             <div
-              className="col-span-2 flex w-full items-center gap-7"
+              className="flex w-full items-center justify-between"
               data-node-id="7:1511"
             >
               <p
@@ -278,93 +278,95 @@ export default function Component() {
               </p>
               <SectionToggle />
             </div>
-            <div
-              className="flex min-w-0 flex-col items-start gap-3 rounded-[20px] bg-white p-3 sm:p-4 xl:flex-row"
-              data-node-id="7:1514"
-              data-name="影片1"
-            >
+            <div className="grid w-full grid-cols-2 gap-x-3 sm:gap-x-5">
               <div
-                className="flex aspect-video w-full shrink-0 items-end justify-end rounded-[12px] bg-[#c4c4c4] p-[5px] xl:w-1/2"
-                data-node-id="7:1515"
+                className="flex min-w-0 flex-col items-start gap-3 rounded-[20px] bg-white p-3 sm:p-4 xl:flex-row"
+                data-node-id="7:1514"
+                data-name="影片1"
               >
                 <div
-                  className="bg-[#7e7e7e] content-stretch flex flex-col h-[25px] items-center justify-center relative rounded-[6px] shrink-0 w-[50px]"
-                  data-node-id="7:1516"
-                  data-name="影片時數"
+                  className="flex aspect-video w-full shrink-0 items-end justify-end rounded-[12px] bg-[#c4c4c4] p-[5px] xl:w-1/2"
+                  data-node-id="7:1515"
                 >
-                  <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[14px] text-white whitespace-nowrap"
-                    data-node-id="7:1517"
+                  <div
+                    className="bg-[#7e7e7e] content-stretch flex flex-col h-[25px] items-center justify-center relative rounded-[6px] shrink-0 w-[50px]"
+                    data-node-id="7:1516"
+                    data-name="影片時數"
                   >
-                    3:45
-                  </p>
+                    <p
+                      className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[14px] text-white whitespace-nowrap"
+                      data-node-id="7:1517"
+                    >
+                      3:45
+                    </p>
+                  </div>
+                </div>
+                <div
+                  className="order-first min-w-0 self-start xl:order-none xl:flex-1"
+                  data-node-id="7:1518"
+                >
+                  <div
+                    className="flex w-full flex-col items-start gap-2 leading-[1.55]"
+                    data-node-id="7:1519"
+                  >
+                    <p
+                      className="font-['Noto_Sans_TC:Bold'] text-base font-bold text-[#293d35] sm:text-xl"
+                      data-node-id="7:1520"
+                    >
+                      親子共讀影片
+                    </p>
+                    <p
+                      className="font-['Noto_Sans_TC:Regular'] font-normal relative shrink-0 text-[#315e4c] text-[14px]"
+                      data-node-id="7:1521"
+                    >
+                      影片說明
+                    </p>
+                  </div>
                 </div>
               </div>
               <div
-                className="order-first min-w-0 self-start xl:order-none xl:flex-1"
-                data-node-id="7:1518"
+                className="flex min-w-0 flex-col items-start gap-3 rounded-[20px] bg-white p-3 sm:p-4 xl:flex-row"
+                data-node-id="7:1523"
+                data-name="影片1"
               >
                 <div
-                  className="flex w-full flex-col items-start gap-2 leading-[1.55]"
-                  data-node-id="7:1519"
+                  className="flex aspect-video w-full shrink-0 items-end justify-end rounded-[12px] bg-[#c4c4c4] p-[5px] xl:w-1/2"
+                  data-node-id="7:1524"
                 >
-                  <p
-                    className="font-['Noto_Sans_TC:Bold'] text-base font-bold text-[#293d35] sm:text-xl"
-                    data-node-id="7:1520"
+                  <div
+                    className="bg-[#7e7e7e] content-stretch flex flex-col h-[25px] items-center justify-center relative rounded-[6px] shrink-0 w-[50px]"
+                    data-node-id="7:1525"
+                    data-name="影片時數"
                   >
-                    親子共讀影片
-                  </p>
-                  <p
-                    className="font-['Noto_Sans_TC:Regular'] font-normal relative shrink-0 text-[#315e4c] text-[14px]"
-                    data-node-id="7:1521"
-                  >
-                    影片說明
-                  </p>
+                    <p
+                      className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[14px] text-white whitespace-nowrap"
+                      data-node-id="7:1526"
+                    >
+                      3:45
+                    </p>
+                  </div>
                 </div>
-              </div>
-            </div>
-            <div
-              className="flex min-w-0 flex-col items-start gap-3 rounded-[20px] bg-white p-3 sm:p-4 xl:flex-row"
-              data-node-id="7:1523"
-              data-name="影片1"
-            >
-              <div
-                className="flex aspect-video w-full shrink-0 items-end justify-end rounded-[12px] bg-[#c4c4c4] p-[5px] xl:w-1/2"
-                data-node-id="7:1524"
-              >
                 <div
-                  className="bg-[#7e7e7e] content-stretch flex flex-col h-[25px] items-center justify-center relative rounded-[6px] shrink-0 w-[50px]"
-                  data-node-id="7:1525"
-                  data-name="影片時數"
+                  className="order-first min-w-0 self-start xl:order-none xl:flex-1"
+                  data-node-id="7:1527"
                 >
-                  <p
-                    className="[word-break:break-word] font-['Noto_Sans_TC:Regular'] font-normal leading-[1.55] relative shrink-0 text-[14px] text-white whitespace-nowrap"
-                    data-node-id="7:1526"
+                  <div
+                    className="flex w-full flex-col items-start gap-2 leading-[1.55]"
+                    data-node-id="7:1528"
                   >
-                    3:45
-                  </p>
-                </div>
-              </div>
-              <div
-                className="order-first min-w-0 self-start xl:order-none xl:flex-1"
-                data-node-id="7:1527"
-              >
-                <div
-                  className="flex w-full flex-col items-start gap-2 leading-[1.55]"
-                  data-node-id="7:1528"
-                >
-                  <p
-                    className="font-['Noto_Sans_TC:Bold'] text-base font-bold text-[#293d35] sm:text-xl"
-                    data-node-id="7:1529"
-                  >
-                    導讀示範
-                  </p>
-                  <p
-                    className="font-['Noto_Sans_TC:Regular'] font-normal relative shrink-0 text-[#315e4c] text-[14px]"
-                    data-node-id="7:1530"
-                  >
-                    影片說明
-                  </p>
+                    <p
+                      className="font-['Noto_Sans_TC:Bold'] text-base font-bold text-[#293d35] sm:text-xl"
+                      data-node-id="7:1529"
+                    >
+                      導讀示範
+                    </p>
+                    <p
+                      className="font-['Noto_Sans_TC:Regular'] font-normal relative shrink-0 text-[#315e4c] text-[14px]"
+                      data-node-id="7:1530"
+                    >
+                      影片說明
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -375,7 +377,7 @@ export default function Component() {
             </div>
           </div>
           <CollapsibleSection label="品格行動延伸任務"
-            className="content-stretch flex flex-col gap-[12px] items-start relative shrink-0 w-full"
+            className="content-stretch flex flex-col items-start relative shrink-0 w-full"
             data-node-id="7:1533"
           >
             <div

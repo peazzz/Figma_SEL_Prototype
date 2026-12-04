@@ -787,3 +787,15 @@
 .account-edit-dialog button { padding:12px; border-radius:12px; background:#315e4c; color:white; font-size:15px; font-weight:400; line-height:1.2; cursor:pointer; }
 @media(max-width:480px) { .account-edit-dialog { padding:22px 20px; } }
 .design-page[data-no-family] [data-name="品牌"] > :nth-child(2) { display:block; }
+.topic-sections {
+  --section-spacing: 16px;
+  row-gap: var(--section-spacing);
+}
+
+.topic-sections > [data-collapsible-section] {
+  row-gap: var(--section-spacing);
+}
+
+.topic-sections > .border-b {
+  padding-bottom: var(--section-spacing);
+}

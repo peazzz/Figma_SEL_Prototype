@@ -293,7 +293,7 @@ export default function Sel() {
           </a>
         </div>
         <div
-          className="content-stretch flex flex-col gap-[16px] items-start overflow-clip p-[40px] relative self-stretch shrink-0 w-[1176px]"
+          className="topic-sections content-stretch flex flex-col items-start overflow-clip p-[40px] relative self-stretch shrink-0 w-[1176px]"
           data-node-id="7:2010"
           data-name="家庭首頁內容"
         >

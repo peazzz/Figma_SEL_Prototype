@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { createPortal, flushSync } from "react-dom";
-import { useFamilyProfile } from "../FamilyProfile";
+import { phoneFreePeriods, useFamilyProfile } from "../FamilyProfile";
 import "./FamilyDayPrint.css";
 
 export default function FamilyDayPrint() {
@@ -24,13 +24,14 @@ export default function FamilyDayPrint() {
         <p className="family-day-paper-date">{new Date(day + "T12:00:00").toLocaleDateString("zh-TW", { year: "numeric", month: "long", day: "numeric", weekday: "long" })}</p>
         <p>{start}–{end}　·　{frequency}</p>
       </section>
-      <section>
+      {(plan.mode === "活動版" || plan.phoneFreePeriods.length > 0) && <section>
         <h2>本次約定</h2>
-        {plan.mode === "共識版" ? <ul><li>用餐時不使用手機。</li><li>睡前 30 分鐘放下裝置。</li></ul> : <>
+        {plan.mode === "共識版" ? <ul>{phoneFreePeriods.filter(period => plan.phoneFreePeriods.includes(period)).map(period =>
+          <li key={period}>{period}不使用手機。</li>)}</ul> : <>
           <p>這次想一起做什麼？</p>
           <div className="family-day-choices">{["親子共讀", "桌遊", "散步", "自訂：________________"].map(activity => <span key={activity}><i aria-hidden="true" />{activity}</span>)}</div>
         </>}
-      </section>
+      </section>}
       <section><h2>一句家庭約定</h2><p>例如：晚餐前，大家一起把手機放到客廳充電。</p><div className="family-day-write-line" /></section>
     </article>, document.body)}
   </>;

@@ -1,4 +1,4 @@
-import { modes, useFamilyProfile } from "../FamilyProfile";
+import { modes, phoneFreePeriods, useFamilyProfile } from "../FamilyProfile";
 import FamilyDayPrint from "../components/FamilyDayPrint";
 import FamilyDayBackdrop from "../components/FamilyDayBackdrop";
 import FamilyDayBell from "../components/FamilyDayBell";
@@ -38,10 +38,18 @@ function FamilyConsensus() {
         ))}
       </div>
       <div aria-live="polite" className="relative space-y-2 text-[#64736c]">
-        {mode === "共識版" && <p>用餐時與睡前 30 分鐘不使用手機</p>}
+        {mode === "共識版" && <div role="group" aria-label="不使用手機的時段" className="flex flex-wrap items-center gap-3">
+          {phoneFreePeriods.map(period => <label key={period} className="flex cursor-pointer items-center gap-1.5">
+            <input type="checkbox" className="size-4 accent-[#315e4c]" checked={plan.phoneFreePeriods.includes(period)}
+              onChange={event => updatePlan({ ...plan, phoneFreePeriods: event.target.checked
+                ? [...plan.phoneFreePeriods, period] : plan.phoneFreePeriods.filter(item => item !== period) })} />
+            {period}
+          </label>)}
+          <span>不使用手機</span>
+        </div>}
         {mode === "活動版" && <p>以親子共讀、桌遊、烹飪、散步、家事合作、社區服務或戶外活動作為替代</p>}
       </div>
-      <ScheduleFields key={mode} schedule={schedule} save={change => updatePlan({ mode, schedules: { ...schedules, [mode]: { ...schedule, ...change } } })}>
+      <ScheduleFields key={mode} schedule={schedule} save={change => updatePlan({ ...plan, schedules: { ...schedules, [mode]: { ...schedule, ...change } } })}>
         <FamilyDayPrint />
       </ScheduleFields>
     </section>
@@ -252,7 +260,7 @@ export default function Component3C() {
           </a>
         </div>
         <div
-          className="content-stretch flex flex-col gap-[16px] items-start justify-end overflow-clip p-[40px] relative shrink-0 w-[1176px]"
+          className="topic-sections content-stretch flex flex-col items-start justify-end overflow-clip p-[40px] relative shrink-0 w-[1176px]"
           data-node-id="7:1887"
           data-name="內容"
         >

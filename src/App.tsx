@@ -233,12 +233,17 @@ function ResourcesPage() {
         data-name="頁面主體"
       >
         <DesignSidebar activePage="resources" />
-        <div className="content-stretch flex flex-col font-['Noto_Sans_TC:Bold'] font-bold gap-[28px] items-start leading-[1.6] overflow-clip p-[40px] relative shrink-0 text-[#253e38] w-[1176px]">
-          <p className="text-[32px]">資源與支持</p>
+        <div className="topic-sections content-stretch flex flex-col items-start leading-[1.6] overflow-clip p-[40px] relative shrink-0 text-[#253e38] w-[1176px]">
+          <h1 className="w-full border-b border-[#cdd9d1] pb-4 text-[32px] font-medium">資源與支持</h1>
           {tabs.map((tab) => (
-            <p className="text-[23px]" data-name={tab.label} key={tab.id}>
-              {tab.label}
-            </p>
+            <CollapsibleSection key={tab.id} label={tab.label} data-name={tab.label} defaultExpanded={false}
+              className="w-full shrink-0 border-b border-[#cdd9d1] pb-4">
+              <div className="flex w-full items-center justify-between gap-4">
+                <h2 className="text-[23px] font-medium">{tab.label}</h2>
+                <SectionToggle />
+              </div>
+              <div className="min-h-10" />
+            </CollapsibleSection>
           ))}
         </div>
       </div>
@@ -607,3 +612,4 @@ export default function App() {
     </AccountLifecycleContext.Provider>
   );
 }
+import { CollapsibleSection, SectionToggle } from "./components/CollapsibleSection";
