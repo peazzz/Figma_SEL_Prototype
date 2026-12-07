@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
+import EditorTitleTags from "./EditorTitleTags";
 import { loadYouTube, youtubeId, type YouTubePlayer } from "./youtubePlayer";
 
 type Stop = { at: number; questions: string[] };
@@ -147,36 +147,37 @@ export function VideoTimeline({ track, update, children }: { track: Track; updat
   </>;
 }
 
-export function VideoEditor({ versions, close, save }: { versions: readonly string[]; close: () => void; save: (title: string, tracks: Tracks) => boolean }) {
+export function VideoEditor({ versions, abilities, close, save }: { versions: readonly string[]; abilities: readonly string[]; close: () => void; save: (title: string, tracks: Tracks, tags: string[]) => boolean }) {
   const ref = useRef<HTMLDialogElement>(null);
-  const urls = useRef(new Set<string>());
   const [title,setTitle] = useState("");
+  const [tags, setTags] = useState<string[]>([]);
   const [tracks,setTracks] = useState<Tracks>(() => ({ [versions[0]]: blank(), [versions[1]]: blank() }));
   const [active,setActive] = useState(versions[0]);
   const [error,setError] = useState("");
   useEffect(() => {
     const dialog = ref.current!;
     dialog.showModal();
-    return () => { dialog.close(); urls.current.forEach(url => URL.revokeObjectURL(url)); };
+    return () => dialog.close();
   }, []);
   function update(track: Track) { setTracks(current => ({ ...current, [active]: track })); }
-  return <dialog ref={ref} className="toolkit-dialog" aria-label="新增影片" onCancel={e => { e.stopPropagation(); if (e.target === e.currentTarget) close(); }} onClick={e => closeDialogOnBackdrop(e, close)}>
-    <header className="toolkit-dialog-header story-library-header"><input aria-label="影片標題" placeholder="影片標題" className="min-w-0 flex-1 rounded border px-2 text-xl font-bold text-[#315e4c]" value={title} onChange={e => setTitle(e.target.value)} /><button type="button" onClick={close} aria-label="關閉新增影片">✕</button></header>
+  return <dialog ref={ref} className="toolkit-dialog" aria-label="新增影片" onCancel={e => { e.stopPropagation(); if (e.target === e.currentTarget) close(); }} onClick={e => e.stopPropagation()}>
+    <header className="toolkit-dialog-header story-library-header"><h2>新增影片</h2>
+      <button type="button" onClick={close} aria-label="關閉新增影片"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
+    <div className="mb-6">
+      <EditorTitleTags label="影片標題" title={title} onTitleChange={setTitle}
+        fields={abilities.length ? { "SEL 能力": abilities } : {}} tags={{ "SEL 能力": tags }}
+        onTagChange={(_, option, checked) => setTags(current => checked ? [...current, option] : current.filter(tag => tag !== option))} />
+    </div>
     <VideoTimeline key={active + (tracks[active].youtube ?? tracks[active].src ?? "")} track={tracks[active]} update={update}>
-    <div className="toolkit-filters mt-3"><div role="group" aria-label="影片版本">{versions.map(v => <button type="button" key={v} aria-pressed={active === v} onClick={() => {
+    <div className="toolkit-filters mt-3"><div role="group" aria-label="影片版本">{versions.map(v => <button type="button" key={v} aria-pressed={active === v} data-has-video={Boolean(tracks[v]?.src || tracks[v]?.youtube)} onClick={() => {
       if (!tracks[v]) setTracks(current => ({ ...current, [v]: blank() }));
       setActive(v);
-    }}>{v}{tracks[v] ? "" : " ＋"}</button>)}</div></div>
+    }}>{v}</button>)}</div></div>
     </VideoTimeline>
     {error && <p role="alert">{error}</p>}
-    <div className="flex items-center justify-between"><label className="cursor-pointer rounded border px-3 py-2">匯入影片<input className="sr-only" type="file" accept="video/*" onChange={e => {
-      const file = e.target.files?.[0]; if (!file) return;
-      const url = URL.createObjectURL(file); urls.current.add(url);
-      update({ ...blank(), src: url }); e.target.value = "";
-    }} /></label><button type="button" className="rounded bg-[#315e4c] px-4 py-2 text-white" onClick={() => {
+    <div className="flex justify-end"><button type="button" className="rounded bg-[#315e4c] px-4 py-2 text-white" onClick={() => {
       if (!title.trim()) { setError("請輸入影片標題。"); return; }
-      if (!save(title.trim(), tracks)) { setError("已有相同片名，請更換標題。"); return; }
-      Object.values(tracks).forEach(track => { if (track.src) urls.current.delete(track.src); });
+      if (!save(title.trim(), tracks, tags)) { setError("已有相同片名，請更換標題。"); return; }
     }}>儲存</button></div>
   </dialog>;
 }

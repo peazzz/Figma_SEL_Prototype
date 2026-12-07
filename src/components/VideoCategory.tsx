@@ -44,7 +44,7 @@ function rotationWeek() {
 
 const versions = ["導讀版", "共看版", "無聲文字版", "繪圖版"] as const;
 const editorVersions = [...versions, "列印版"];
-type Video = readonly [string, string, string];
+type Video = readonly [string, string, string, (readonly string[])?];
 const additions: { category: keyof typeof videos; video: Video; tracks: Tracks }[] = [];
 // Demo entries include a full four-version example in each library.
 const versionTags = new Map<string, readonly string[]>(Object.values(videos).flatMap(group =>
@@ -113,9 +113,9 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
   const versionFilter = useCategoryFilter(editorVersions);
   const [selectedVideo, setSelectedVideo] = useState<Video | null>(null);
   const keyword = query.trim();
-  const results = items.filter(([title, caption, duration]) => {
+  const results = items.filter(([title, caption, duration, tags = [caption]]) => {
     const length = Number(duration.split(":")[0]) < 4 ? "未滿 4 分鐘" : "4 分鐘以上";
-    return filter.matches(byAbility ? caption : length) && versionTags.get(title)!.some(versionFilter.matches) && (title.includes(keyword) || caption.includes(keyword));
+    return (byAbility ? filter.isSelected("全部") || tags.some(filter.matches) : filter.matches(length)) && versionTags.get(title)!.some(versionFilter.matches) && (title.includes(keyword) || caption.includes(keyword));
   });
   const previousOverflow = useRef<string | null>(null);
   function unlockScroll() {
@@ -134,7 +134,7 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
   }
   return <div className="flex w-full flex-col items-end gap-3">
     {byAbility && <p className="self-start text-[#315e4c]">本週主題：{todayTheme}</p>}
-    <VideoGrid onSelect={setSelectedVideo} items={(byAbility ? items.filter(video => video[1] === todayTheme) : items).slice(0, 2)} />
+    <VideoGrid onSelect={setSelectedVideo} items={(byAbility ? items.filter(video => (video[3] ?? [video[1]]).includes(todayTheme)) : items).slice(0, 2)} />
     <button type="button" className="cursor-pointer rounded-lg border border-[#315e4c] px-4 py-2 text-sm text-[#315e4c]" aria-haspopup="dialog" aria-label={`查看全部${category}`} onClick={open}>查看全部</button>
     {createPortal(<dialog ref={ref} className="toolkit-dialog story-library-dialog" aria-labelledby={titleId} onClose={unlockScroll}
       onClick={event => closeDialogOnBackdrop(event, () => ref.current?.close())}>
@@ -172,9 +172,9 @@ export default function VideoCategory({ category }: { category: keyof typeof vid
             <button type="button" onClick={() => setPending(null)}>取消</button>
           </div>}
         </div>
-      {isAdmin && editing && <VideoEditor versions={editorVersions} close={() => setEditing(false)} save={(title, tracks) => {
+      {isAdmin && editing && <VideoEditor versions={editorVersions} abilities={byAbility ? abilities : []} close={() => setEditing(false)} save={(title, tracks, tags) => {
         if (versionTags.has(title)) return false;
-        const video: Video = [title, byAbility ? todayTheme : category, timeLabel(Object.values(tracks)[0].duration)];
+        const video: Video = [title, tags.join("、") || category, timeLabel(Object.values(tracks)[0].duration), tags];
         additions.unshift({ category, video, tracks });
         versionTags.set(title, Object.keys(tracks));
         setQuery(""); filter.toggle("全部"); versionFilter.toggle("全部"); setFiltersOpen(false); setEditing(false);

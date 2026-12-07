@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState } from "react";
-import { closeDialogOnBackdrop } from "./closeDialogOnBackdrop";
+import { useEffect, useRef, useState } from "react";
+import EditorTitleTags from "./EditorTitleTags";
 import type { StoryQuestion } from "./StoryQuestionList";
 import PortraitDialog, { type Portrait } from "./PortraitDialog";
 
@@ -37,8 +37,6 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
   const fileInput = useRef<HTMLInputElement>(null);
   const [portrait, setPortrait] = useState<Portrait | null>(null);
   const [portraitOpen, setPortraitOpen] = useState(false);
-  const [tagsOpen, setTagsOpen] = useState(false);
-  const tagsId = useId();
   const [tags, setTags] = useState<Record<string, string[]>>(() =>
     Object.fromEntries(Object.keys(fields).map(label => [label, []]))
   );
@@ -96,29 +94,10 @@ function EditorForm({ fields, person, onCreate }: CreateProps) {
       {portraitOpen && <PortraitDialog value={portrait} onClose={() => setPortraitOpen(false)}
         onApply={next => { setPortrait(next); setPortraitOpen(false); }} />}
     </div>}
-    <div className="relative">
-    <div className="flex items-stretch gap-2">
-      <input className={titleFieldClass} aria-label="故事標題" placeholder="故事標題" required value={draft.title} onChange={e => setDraft({ ...draft, title: e.target.value })} />
-      <button type="button" className="story-filter-toggle story-tags-toggle" aria-expanded={tagsOpen} aria-controls={tagsId} onClick={() => setTagsOpen(open => !open)}>
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true"><path d="M3 6h5m4 0h9M3 12h11m4 0h3M3 18h2m4 0h12M8 3v6m6 0v6M5 15v6" /></svg>
-        標籤設定
-      </button>
-    </div>
+    <EditorTitleTags label="故事標題" title={draft.title} onTitleChange={title => setDraft({ ...draft, title })}
+      fields={fields} tags={tags} onTagChange={(label, option, checked) =>
+        setTags(current => ({ ...current, [label]: checked ? [...current[label], option] : current[label].filter(value => value !== option) }))} />
     <input hidden ref={fileInput} type="file" multiple accept=".jpg,.jpeg,.png" onChange={e => { void append(Array.from(e.target.files ?? [])); e.target.value = ""; }} />
-    <div id={tagsId} hidden={!tagsOpen} className="absolute inset-x-0 top-full z-10 mt-2 max-h-[45dvh] space-y-3 overflow-y-auto rounded-lg border border-[#cdd9d1] bg-white p-3 shadow-md">
-        {Object.entries(fields).map(([label, options]) => <fieldset key={label} className="w-full min-w-0">
-          <legend className="mb-1 text-sm font-semibold text-[#253e38]">{label}</legend>
-          <div className="flex flex-wrap gap-2">{options.map(option => <label key={option} className="cursor-pointer">
-            <input type="checkbox" className="peer sr-only" name={label} value={option} checked={tags[label].includes(option)}
-              onChange={event => {
-                const checked = event.currentTarget.checked;
-                setTags(current => ({ ...current, [label]: checked ? [...current[label], option] : current[label].filter(value => value !== option) }));
-              }} />
-            <span className="inline-block rounded-full border border-[#b7c8bd] px-3 py-1 text-sm text-[#50665a] peer-checked:border-[#315e4c] peer-checked:bg-[#315e4c] peer-checked:text-white peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2">{option}</span>
-          </label>)}</div>
-        </fieldset>)}
-      </div>
-    </div>
     <div className="flex justify-start">
       <button type="button" disabled={busy} className="rounded-lg bg-[#315e4c] px-3 py-2 text-white" onClick={() => fileInput.current?.click()}>匯入檔案</button>
     </div>
@@ -165,7 +144,7 @@ export default function StoryEditor({ onClose, ...props }: CreateProps & { onClo
   return <dialog ref={ref} className="toolkit-dialog" aria-label="新增故事" onCancel={e => {
     e.stopPropagation();
     if (e.target === e.currentTarget) onClose();
-  }} onClick={e => closeDialogOnBackdrop(e, onClose)}>
+  }} onClick={e => e.stopPropagation()}>
     <header className="toolkit-dialog-header story-library-header"><h2>新增故事</h2>
       <button type="button" aria-label="關閉新增故事" onClick={onClose}><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" /></svg></button></header>
     <EditorForm {...props} />
