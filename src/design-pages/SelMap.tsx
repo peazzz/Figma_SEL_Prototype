@@ -24,7 +24,7 @@ function monthIndex(month: string) {
   return year * 12 + number;
 }
 
-const ethicsPreferenceKey = "sel-map-hide-ethics-notice";
+let hideEthicsNotice = false;
 
 function EthicsNotice({ onDismiss }: { onDismiss: (remember: boolean) => void }) {
   const ref = useRef<HTMLDialogElement>(null);
@@ -57,15 +57,9 @@ function EthicsNotice({ onDismiss }: { onDismiss: (remember: boolean) => void })
 }
 
 export default function Sel() {
-  const [noticeOpen, setNoticeOpen] = useState(() => {
-    try { return localStorage.getItem(ethicsPreferenceKey) !== "true"; }
-    catch { return true; }
-  });
+  const [noticeOpen, setNoticeOpen] = useState(!hideEthicsNotice);
   function dismissNotice(remember: boolean) {
-    if (remember) {
-      try { localStorage.setItem(ethicsPreferenceKey, "true"); }
-      catch { /* The current visit can continue without persistent storage. */ }
-    }
+    if (remember) hideEthicsNotice = true;
     setNoticeOpen(false);
   }
   const { selectedFamily } = useFamilyProfile();

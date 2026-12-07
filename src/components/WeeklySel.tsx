@@ -10,13 +10,14 @@ const themeAxis: Record<string, string> = {
   "尊重與界線": "人際關係", "責任與貢獻": "負責任決策", "公平與合作": "人際關係", "感恩與公民責任": "社會覺察",
 };
 type Activity = { member: string; family: string; axis: string; title: string; clicks: number; seconds: number };
+const activitiesByWeek = new Map<string, Activity[]>();
 function weekKey() {
   const date = new Date(Date.now() + 8 * 3600000);
   date.setUTCDate(date.getUTCDate() - (date.getUTCDay() + 6) % 7);
-  return "sel-practice:" + date.toISOString().slice(0, 10);
+  return date.toISOString().slice(0, 10);
 }
 function read(key = weekKey()): Activity[] {
-  try { return JSON.parse(localStorage.getItem(key) || "[]"); } catch { return []; }
+  return activitiesByWeek.get(key) ?? [];
 }
 function addDays(day: string, days: number) {
   return new Date(Date.parse(day) + days * 86400000).toISOString().slice(0, 10);
@@ -24,15 +25,8 @@ function addDays(day: string, days: number) {
 function period(day: string) {
   return [day, addDays(day, 6)].map(value => value.replace(/-/g, "/")).join(" ~ ");
 }
-function demoWeeks() {
-  const current = weekKey().slice(-10);
-  let anchor = current;
-  try {
-    anchor = localStorage.getItem("sel-demo-first-week") || current;
-    localStorage.setItem("sel-demo-first-week", anchor);
-  } catch { /* The demonstration also works without storage. */ }
-  return Array.from({length: 5}, (_, i) => addDays(anchor, -7 * i));
-}
+const firstWeek = weekKey();
+const samples = Array.from({length: 5}, (_, i) => addDays(firstWeek, -7 * i));
 function summarize(rows: Activity[], demoIndex: number, family: boolean) {
   const counts = axes.map((axis, i) => {
     const example = demoIndex < 0 ? 0 : 1 + (i * 3 + demoIndex * 2 + (family ? 4 : 1)) % 9;
@@ -47,12 +41,11 @@ export function useSelActivity() {
   return (theme: string, title: string, seconds = 0) => {
     const axis = themeAxis[theme] ?? theme;
     if (!axes.includes(axis)) return;
-    const rows = read();
-    let row = rows.find(r => r.member === member && r.family === family && r.title === title && r.axis === axis);
-    if (!row) { row = { member, family, title, axis, clicks: 0, seconds: 0 }; rows.push(row); }
-    if (seconds > 0) row.seconds += seconds;
-    else row.clicks++;
-    try { localStorage.setItem(weekKey(), JSON.stringify(rows)); } catch { return; }
+    const week = weekKey();
+    const rows = read(week);
+    const previous = rows.find(r => r.member === member && r.family === family && r.title === title && r.axis === axis);
+    const row = { member, family, title, axis, clicks: (previous?.clicks ?? 0) + (seconds > 0 ? 0 : 1), seconds: (previous?.seconds ?? 0) + Math.max(0, seconds) };
+    activitiesByWeek.set(week, previous ? rows.map(item => item === previous ? row : item) : [...rows, row]);
     window.dispatchEvent(new Event("sel-activity"));
   };
 }
@@ -61,8 +54,7 @@ export default function WeeklySel({ family = false }: { family?: boolean }) {
   const { selectedFamily } = useFamilyProfile();
   const member = useContext(SessionMemberContext).id;
   const [rows, setRows] = useState(read);
-  const [samples] = useState(demoWeeks);
-  const currentWeek = weekKey().slice(-10);
+  const currentWeek = weekKey();
   const [history, setHistory] = useState<string[]>([]);
   const [selectedWeek, setSelectedWeek] = useState("");
   const dialog = useRef<HTMLDialogElement>(null);
@@ -70,8 +62,7 @@ export default function WeeklySel({ family = false }: { family?: boolean }) {
     const refresh = () => setRows(read());
     const timer = window.setInterval(refresh, 30000);
     window.addEventListener("sel-activity", refresh);
-    window.addEventListener("storage", refresh);
-    return () => { clearInterval(timer); window.removeEventListener("sel-activity", refresh); window.removeEventListener("storage", refresh); };
+    return () => { clearInterval(timer); window.removeEventListener("sel-activity", refresh); };
   }, []);
   const inScope = (r: Activity) => family ? Boolean(selectedFamily && r.family === selectedFamily) : r.member === member;
   const sampleIndex = (day: string) => family && !selectedFamily ? -1 : samples.indexOf(day);
@@ -87,15 +78,13 @@ export default function WeeklySel({ family = false }: { family?: boolean }) {
   ];
   function openHistory() {
     const weeks = new Set(samples.filter(day => day < currentWeek && sampleIndex(day) >= 0));
-    try {
-      for (const key of Object.keys(localStorage)) {
-        if (/^sel-practice:\d{4}-\d{2}-\d{2}$/.test(key) && key.slice(-10) < currentWeek && read(key).some(inScope)) weeks.add(key.slice(-10));
-      }
-    } catch { /* Sample weeks remain available. */ }
+    for (const [week, activities] of activitiesByWeek) {
+      if (week < currentWeek && activities.some(inScope)) weeks.add(week);
+    }
     const sorted = [...weeks].sort().reverse();
     setHistory(sorted); setSelectedWeek(sorted[0] ?? ""); dialog.current?.showModal();
   }
-  const past = selectedWeek && summarize(read("sel-practice:" + selectedWeek).filter(inScope), sampleIndex(selectedWeek), family);
+  const past = selectedWeek && summarize(read(selectedWeek).filter(inScope), sampleIndex(selectedWeek), family);
   function point(i: number, radius: number) {
     const angle = [0, 4, 1, 2, 3][i] * Math.PI * 2 / 5 - Math.PI / 2;
     return [150 + Math.cos(angle) * radius, 124 + Math.sin(angle) * radius];

@@ -5,6 +5,7 @@ import "./FamilyReflection.css";
 type Mode = typeof modes[number];
 type Answers = { activities: string[]; progress: string; feelings: string[]; obstacles: string[]; next: string[]; memory: string };
 type RecordItem = { day: string; mode: Mode; answers?: Answers };
+const recordsByFamily = new Map<string, Record<string, RecordItem>>();
 const empty: Answers = { activities: [], progress: "", feelings: [], obstacles: [], next: [], memory: "" };
 const missed = "這次沒有進行";
 const recordKey = (item: RecordItem) => item.day + item.mode;
@@ -67,10 +68,7 @@ function ReflectionForm({ item, onSave }: { item: RecordItem; onSave: (answers: 
 
 function FamilyRecords({ family }: { family: string }) {
   const { plan } = useFamilyProfile();
-  const storageKey = "sel-family-reflections-v1:" + family;
-  const [records, setRecords] = useState<Record<string, RecordItem>>(() => {
-    try { return JSON.parse(localStorage.getItem(storageKey) || "{}") ?? {}; } catch { return {}; }
-  });
+  const [records, setRecords] = useState(() => recordsByFamily.get(family) ?? {});
   const [today, setToday] = useState(todayKey);
   useEffect(() => {
     const id = window.setInterval(() => setToday(todayKey()), 30000);
@@ -90,7 +88,7 @@ function FamilyRecords({ family }: { family: string }) {
       return changed ? next : current;
     });
   }, [plan.schedules, today]);
-  useEffect(() => { try { localStorage.setItem(storageKey, JSON.stringify(records)); } catch { /* Keep this session usable when storage is unavailable. */ } }, [records, storageKey]);
+  useEffect(() => { recordsByFamily.set(family, records); }, [records, family]);
   const entries = Object.values(records).filter(item => item.day < today).sort((a, b) => b.day.localeCompare(a.day));
   const [selection, select] = useState("");
   const [view, setView] = useState<"write" | "history">("write");

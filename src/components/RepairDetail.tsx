@@ -8,11 +8,12 @@ export const repairSteps = [
   { title: "重新約定", lines: ["家長：明天出門前，我們怎麼做會比較從容？", "孩子：我想睡前先把鞋子放在門口。", "家長：好，我會提早提醒你。我們明天一起試試看。"], prompt: "我們想試試什麼新約定？" },
 ];
 
+const notesByStep = new Map<string, string>();
+
 export function RepairDetail({ step, onBack }: { step: typeof repairSteps[number]; onBack: () => void }) {
   const [frame, setFrame] = useState(0);
   const [playing, setPlaying] = useState(false);
-  const key = "academy-repair-note-" + step.title;
-  const [note, setNote] = useState(() => sessionStorage.getItem(key) ?? "");
+  const [note, setNote] = useState(() => notesByStep.get(step.title) ?? "");
   useEffect(() => {
     if (!playing) return;
     const timer = window.setTimeout(() => {
@@ -34,7 +35,7 @@ export function RepairDetail({ step, onBack }: { step: typeof repairSteps[number
     <label className="block"><strong>行動紀錄</strong><span className="block">{step.prompt}</span>
       <textarea className="mt-2 w-full rounded-lg border p-3" rows={3} value={note} onChange={event => {
         setNote(event.target.value);
-        sessionStorage.setItem(key, event.target.value);
+        notesByStep.set(step.title, event.target.value);
       }} />
     </label>
   </article>;

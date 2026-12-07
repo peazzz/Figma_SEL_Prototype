@@ -13,7 +13,19 @@ if (import.meta.hot) import.meta.hot.dispose(removeScrollbars);
 try {
   localStorage.removeItem("sel-account-email-bindings");
   localStorage.removeItem("sel-view-permissions");
+  localStorage.removeItem("sel-demo-first-week");
+  localStorage.removeItem("sel-map-hide-ethics-notice");
+  for (const key of Object.keys(localStorage)) {
+    if (key.startsWith("sel-family-reflections-v1:") || key.startsWith("sel-practice:")) localStorage.removeItem(key);
+  }
+} catch {
+  // The prototype also runs when local storage is unavailable.
+}
+try {
   sessionStorage.removeItem("sel-account-session");
+  for (const key of Object.keys(sessionStorage)) {
+    if (key.startsWith("academy-repair-note-")) sessionStorage.removeItem(key);
+  }
 } catch {
   // The prototype also runs when browser storage is unavailable.
 }
