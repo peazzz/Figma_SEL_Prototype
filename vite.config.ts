@@ -4,7 +4,9 @@ import tailwindcss from "@tailwindcss/vite";
 import fs from "node:fs";
 import path from "node:path";
 
-import siteConfiguration from "./.figma/make/site.json";
+import siteConfiguration from "./.figma/make/site.json" with { type: "json" };
+
+const configDirectory = import.meta.dirname;
 
 // Vite config — https://vitejs.dev/config/
 export default defineConfig(({ mode }) => {
@@ -12,7 +14,9 @@ export default defineConfig(({ mode }) => {
   const emitSourcemaps = mode === "development";
 
   return {
-    base: process.env.PAGES_BASE_PATH || (process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/"),
+    base:
+      process.env.PAGES_BASE_PATH ||
+      (process.env.FIGMA_PUBLIC_URL ? `${process.env.FIGMA_PUBLIC_URL}/` : "/"),
     build: {
       sourcemap: emitSourcemaps ? "inline" : false,
       minify: !emitSourcemaps,
@@ -28,7 +32,7 @@ export default defineConfig(({ mode }) => {
     ],
     resolve: {
       alias: {
-        "@": path.resolve(__dirname, "./src"),
+        "@": path.resolve(configDirectory, "./src"),
       },
     },
     server: {
@@ -90,9 +94,10 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
   const faviconPath = config.icons?.icon ?? "/favicon.png";
-  const favicon = process.env.PAGES_BASE_PATH && faviconPath.startsWith("/")
-    ? process.env.PAGES_BASE_PATH + faviconPath.slice(1)
-    : faviconPath;
+  const favicon =
+    process.env.PAGES_BASE_PATH && faviconPath.startsWith("/")
+      ? process.env.PAGES_BASE_PATH + faviconPath.slice(1)
+      : faviconPath;
   const socialImage = config.openGraph?.image ?? "";
   const language = sanitizeHtmlValue(config.language) || "en";
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId);
@@ -428,12 +433,14 @@ function figmaMakeKitPlugin(options: { storiesGlob: string | string[] }): Plugin
  * path, such as `libraries/<name>/`.
  */
 function figmaLinkedPackageSourcemaps(): Plugin {
-  const packageJson = JSON.parse(fs.readFileSync(path.resolve(__dirname, "package.json"), "utf8"));
+  const packageJson = JSON.parse(
+    fs.readFileSync(path.resolve(configDirectory, "package.json"), "utf8"),
+  );
   const linkedPackages = Object.keys({
     ...packageJson.dependencies,
     ...packageJson.devDependencies,
   }).flatMap((name) => {
-    const installedDir = path.resolve(__dirname, "node_modules", name);
+    const installedDir = path.resolve(configDirectory, "node_modules", name);
     try {
       const realDir = fs.realpathSync(installedDir);
       return realDir.split(path.sep).includes("node_modules") ? [] : [{ installedDir, realDir }];
